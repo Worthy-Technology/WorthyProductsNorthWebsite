@@ -1,0 +1,201 @@
+{%- comment -%}
+  Brands A to Z. Every brand we carry, from snippets/brands-a-z-data.liquid (one line per brand: Name|target|tile image).
+  A brand with a collection links to it while the collection has products; otherwise it links to a product search
+  for the brand name, so no link lands on an empty page. Top brand tiles come from the "Top brands" setting.
+  Built 1 Dec 2026 for both shops (same file on worthyproducts.nz and dutchrusk.co.nz; only the data snippet differs).
+{%- endcomment -%}
+{%- capture raw -%}{%- render 'brands-a-z-data' -%}{%- endcapture -%}
+{%- assign rows = raw | strip | newline_to_br | split: '<br />' -%}
+{%- assign search_base = routes.search_url | append: '?type=product&options%5Bprefix%5D=last&q=' -%}
+{%- liquid
+  assign brand_total = 0
+  assign letters_present = ''
+  assign current = ''
+-%}
+{%- capture brand_groups -%}
+  {%- for row in rows -%}
+    {%- assign parts = row | strip | split: '|' -%}
+    {%- assign name = parts[0] | strip -%}
+    {%- if name == blank -%}{%- continue -%}{%- endif -%}
+    {%- assign target = parts[1] | strip -%}
+    {%- assign kind = target | slice: 0, 2 -%}
+    {%- assign value = target | remove_first: kind -%}
+    {%- assign q = name | url_encode -%}
+    {%- assign url = search_base | append: q -%}
+    {%- assign count = nil -%}
+    {%- if kind == 'c:' -%}
+      {%- assign col = collections[value] -%}
+      {%- if col != blank and col.all_products_count > 0 -%}
+        {%- assign url = col.url -%}
+        {%- assign count = col.all_products_count -%}
+      {%- endif -%}
+    {%- endif -%}
+    {%- assign first = name | slice: 0 | upcase -%}
+    {%- assign alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' -%}
+    {%- unless alpha contains first -%}{%- assign first = '#' -%}{%- endunless -%}
+    {%- if first != current -%}
+      {%- unless current == '' -%}</ul></div>{%- endunless -%}
+      {%- assign current = first -%}
+      {%- assign letters_present = letters_present | append: first -%}
+      {%- if first == '#' -%}{%- assign anchor = 'num' -%}{%- else -%}{%- assign anchor = first -%}{%- endif -%}
+      <div class="brands-az__group" id="brands-{{ anchor }}" data-group>
+        <h2 class="brands-az__letter">{{ first }}</h2>
+        <ul class="brands-az__list" role="list">
+    {%- endif -%}
+    {%- assign brand_total = brand_total | plus: 1 -%}
+    <li data-brand="{{ name | downcase | escape }}">
+      <a href="{{ url }}">{{ name | escape }}</a>
+      {%- if count -%}<span class="brands-az__count">{{ count }}</span>{%- endif -%}
+    </li>
+    {%- if forloop.last -%}</ul></div>{%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+<div class="section__inner gradient color-{{ section.settings.color_scheme }} pt-s05 pb-s05">
+  <div class="page-width brands-az">
+    <header class="brands-az__header">
+      {%- if section.settings.eyebrow != blank -%}<p class="brands-az__eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+      <h1 class="brands-az__title {{ section.settings.heading_size }}">{{ section.settings.heading }}</h1>
+      <p class="brands-az__intro">{{ section.settings.intro | replace: '[count]', brand_total }}</p>
+    </header>
+
+    <div class="brands-az__tools">
+      <label class="brands-az__search">
+        <span class="visually-hidden">Find a brand</span>
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 20 20" width="18" height="18"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input type="search" placeholder="Find a brand, e.g. Whittaker's" autocomplete="off" data-brand-filter>
+      </label>
+      <nav class="brands-az__letters" aria-label="Jump to letter">
+        {%- assign all_letters = '#,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z' | split: ',' -%}
+        {%- for l in all_letters -%}
+          {%- if l == '#' -%}{%- assign a = 'num' -%}{%- else -%}{%- assign a = l -%}{%- endif -%}
+          {%- if letters_present contains l -%}<a href="#brands-{{ a }}">{{ l }}</a>{%- else -%}<span aria-hidden="true">{{ l }}</span>{%- endif -%}
+        {%- endfor -%}
+      </nav>
+    </div>
+
+    {%- assign tops = section.settings.top_brands | split: ',' -%}
+    {%- if tops.size > 0 -%}
+      <div class="brands-az__top" data-top>
+        <h2 class="brands-az__subhead">{{ section.settings.top_heading }}</h2>
+        <ul class="brands-az__tiles" role="list">
+          {%- for t in tops -%}
+            {%- assign tname = t | strip -%}
+            {%- for row in rows -%}
+              {%- assign parts = row | strip | split: '|' -%}
+              {%- assign pname = parts[0] | strip -%}
+              {%- if pname == tname -%}
+                {%- assign target = parts[1] | strip -%}
+                {%- assign kind = target | slice: 0, 2 -%}
+                {%- assign value = target | remove_first: kind -%}
+                {%- assign q = tname | url_encode -%}
+                {%- assign url = search_base | append: q -%}
+                {%- if kind == 'c:' and collections[value].all_products_count > 0 -%}{%- assign url = collections[value].url -%}{%- endif -%}
+                {%- assign img_handle = parts[2] | strip -%}
+                {%- assign img = nil -%}
+                {%- if img_handle != blank -%}{%- assign img = collections[img_handle].featured_image -%}{%- endif -%}
+                <li>
+                  <a class="brands-az__tile" href="{{ url }}">
+                    <span class="brands-az__tile-media">
+                      {%- if img -%}{{ img | image_url: width: 400 | image_tag: loading: 'lazy', widths: '200,300,400', sizes: '(min-width: 990px) 180px, 30vw', alt: tname }}{%- else -%}<span class="brands-az__tile-word">{{ tname }}</span>{%- endif -%}
+                    </span>
+                    <span class="brands-az__tile-name">{{ tname }}</span>
+                  </a>
+                </li>
+                {%- break -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+
+    <div class="brands-az__groups">{{ brand_groups }}</div>
+    <p class="brands-az__none" data-brand-none hidden>No brand matches that. Try a <a href="{{ routes.search_url }}" data-brand-search>product search</a> instead.</p>
+
+    {%- if section.settings.footer_text != blank -%}
+      <div class="brands-az__footer">{{ section.settings.footer_text }}</div>
+    {%- endif -%}
+  </div>
+</div>
+
+<style>
+  .brands-az{--baz-line:#ebe8e2;--baz-muted:rgba(var(--color-foreground),.62)}
+  .brands-az__header{max-width:72rem;margin:0 0 2.4rem}
+  .brands-az__eyebrow,.brands-az__subhead,.brands-az__letter{font-size:1.2rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;margin:0 0 .8rem}
+  .brands-az__title{margin:0 0 1rem}
+  .brands-az__intro{margin:0;font-size:1.6rem;color:var(--baz-muted)}
+  .brands-az__tools{display:flex;flex-wrap:wrap;gap:1.2rem 2.4rem;align-items:center;padding:1.6rem 0;border-top:1px solid var(--baz-line);border-bottom:1px solid var(--baz-line);margin-bottom:3.2rem}
+  .brands-az__search{display:flex;align-items:center;gap:.8rem;border:1px solid rgba(var(--color-foreground),.35);padding:0 1.2rem;min-width:28rem;flex:0 1 34rem;height:4.4rem;background:rgb(var(--color-background))}
+  .brands-az__search input{border:0;outline:0;background:transparent;font:inherit;font-size:1.5rem;width:100%;height:100%;color:inherit}
+  .brands-az__search:focus-within{border-color:rgb(var(--color-foreground))}
+  .brands-az__letters{display:flex;flex-wrap:wrap;gap:.2rem}
+  .brands-az__letters a,.brands-az__letters span{display:inline-flex;align-items:center;justify-content:center;min-width:3rem;height:3.2rem;font-size:1.4rem;font-weight:600;text-decoration:none;color:inherit}
+  .brands-az__letters a:hover{background:rgba(var(--color-foreground),.08)}
+  .brands-az__letters span{opacity:.25;font-weight:400}
+  .brands-az__top{margin-bottom:4rem}
+  .brands-az__tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.4rem;list-style:none;margin:1.2rem 0 0;padding:0}
+  .brands-az__tile{display:block;text-decoration:none;color:inherit}
+  .brands-az__tile-media{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border:1px solid var(--baz-line);background:#fff;padding:12%;overflow:hidden}
+  .brands-az__tile-media img{width:100%;height:100%;object-fit:contain;transition:transform .3s ease}
+  .brands-az__tile:hover img{transform:scale(1.05)}
+  .brands-az__tile-word{font-size:1.8rem;font-weight:600;text-align:center}
+  .brands-az__tile-name{display:block;margin-top:.8rem;font-size:1.4rem;font-weight:600}
+  .brands-az__group{scroll-margin-top:16rem;padding:2rem 0;border-top:1px solid var(--baz-line);display:grid;grid-template-columns:8rem 1fr;gap:1.6rem}
+  .brands-az__letter{font-size:2.8rem;letter-spacing:0;line-height:1;margin:0}
+  .brands-az__list{list-style:none;margin:0;padding:0;columns:4;column-gap:2.4rem}
+  .brands-az__list li{break-inside:avoid;padding:.5rem 0;font-size:1.5rem;display:flex;align-items:baseline;gap:.6rem}
+  .brands-az__list a{color:inherit;text-decoration:none}
+  .brands-az__list a:hover{text-decoration:underline;text-underline-offset:.3rem}
+  .brands-az__count{font-size:1.2rem;color:var(--baz-muted)}
+  .brands-az__none{padding:2rem 0;font-size:1.5rem}
+  .brands-az__footer{margin-top:3.2rem;padding-top:2.4rem;border-top:1px solid var(--baz-line);font-size:1.5rem}
+  @media (max-width:989px){.brands-az__tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.brands-az__list{columns:3}}
+  @media (max-width:749px){.brands-az__tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.brands-az__list{columns:2;column-gap:1.6rem}.brands-az__group{grid-template-columns:1fr;gap:.8rem}.brands-az__search{min-width:0;flex:1 1 100%}.brands-az__tile-name{font-size:1.3rem}}
+</style>
+
+<script>
+  (function () {
+    var root = document.currentScript.previousElementSibling.previousElementSibling;
+    var input = root.querySelector('[data-brand-filter]');
+    if (!input) return;
+    var groups = root.querySelectorAll('[data-group]');
+    var top = root.querySelector('[data-top]');
+    var none = root.querySelector('[data-brand-none]');
+    var searchLink = root.querySelector('[data-brand-search]');
+    input.addEventListener('input', function () {
+      var q = input.value.trim().toLowerCase().replace(/[’']/g, '');
+      var shown = 0;
+      groups.forEach(function (g) {
+        var any = false;
+        g.querySelectorAll('[data-brand]').forEach(function (li) {
+          var hit = !q || li.getAttribute('data-brand').replace(/[’']/g, '').indexOf(q) !== -1;
+          li.hidden = !hit;
+          if (hit) { any = true; shown++; }
+        });
+        g.hidden = !any;
+      });
+      if (top) top.hidden = !!q;
+      none.hidden = shown > 0;
+      if (searchLink) searchLink.href = '{{ routes.search_url }}?type=product&q=' + encodeURIComponent(input.value.trim());
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Brands A to Z",
+  "tag": "section",
+  "class": "section section-brands-a-z",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Brands A to Z" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Shop by brand" },
+    { "type": "select", "id": "heading_size", "label": "Heading size", "default": "h1", "options": [ { "value": "h2", "label": "Small" }, { "value": "h1", "label": "Medium" }, { "value": "h0", "label": "Large" } ] },
+    { "type": "textarea", "id": "intro", "label": "Intro", "info": "[count] is replaced with the number of brands.", "default": "[count] brands we carry. Pick one to see every pack size we stock." },
+    { "type": "text", "id": "top_heading", "label": "Top brands heading", "default": "Top brands" },
+    { "type": "textarea", "id": "top_brands", "label": "Top brands", "info": "Brand names, comma separated, exactly as in the A to Z list." },
+    { "type": "richtext", "id": "footer_text", "label": "Text under the list" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" }
+  ]
+}
+{% endschema %}
