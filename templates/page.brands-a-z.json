@@ -19,13 +19,117 @@
     },
     "main": {
       "type": "brands-a-z",
+      "blocks": {
+        "brand_wrigleys": {
+          "type": "brand",
+          "settings": {
+            "brand": "Wrigley's",
+            "tile_key": "wrigleys"
+          }
+        },
+        "brand_mars": {
+          "type": "brand",
+          "settings": {
+            "brand": "Mars",
+            "tile_key": "mars"
+          }
+        },
+        "brand_tncc": {
+          "type": "brand",
+          "settings": {
+            "brand": "TNCC",
+            "tile_key": "tncc"
+          }
+        },
+        "brand_pringles": {
+          "type": "brand",
+          "settings": {
+            "brand": "Pringles",
+            "tile_key": "pringles"
+          }
+        },
+        "brand_pascall": {
+          "type": "brand",
+          "settings": {
+            "brand": "Pascall",
+            "tile_key": "pascall"
+          }
+        },
+        "brand_musashi": {
+          "type": "brand",
+          "settings": {
+            "brand": "Musashi",
+            "tile_key": "musashi"
+          }
+        },
+        "brand_whittakers": {
+          "type": "brand",
+          "settings": {
+            "brand": "Whittaker's",
+            "tile_key": "whittakers"
+          }
+        },
+        "brand_h2coco": {
+          "type": "brand",
+          "settings": {
+            "brand": "H2 Coco",
+            "tile_key": "h2coco"
+          }
+        },
+        "brand_nestle": {
+          "type": "brand",
+          "settings": {
+            "brand": "Nestlé",
+            "tile_key": "nestle"
+          }
+        },
+        "brand_arnotts": {
+          "type": "brand",
+          "settings": {
+            "brand": "Arnott's",
+            "tile_key": "arnotts"
+          }
+        },
+        "brand_rjs": {
+          "type": "brand",
+          "settings": {
+            "brand": "RJ's",
+            "tile_key": "rjs"
+          }
+        },
+        "brand_cadbury": {
+          "type": "brand",
+          "settings": {
+            "brand": "Cadbury",
+            "tile_key": "cadbury"
+          }
+        }
+      },
+      "block_order": [
+        "brand_wrigleys",
+        "brand_mars",
+        "brand_tncc",
+        "brand_pringles",
+        "brand_pascall",
+        "brand_musashi",
+        "brand_whittakers",
+        "brand_h2coco",
+        "brand_nestle",
+        "brand_arnotts",
+        "brand_rjs",
+        "brand_cadbury"
+      ],
       "settings": {
         "eyebrow": "Brands A to Z",
         "heading": "Shop by brand",
         "heading_size": "h1",
         "intro": "[count] brands we carry, delivered NZ-wide from Auckland. Pick one to see every pack size we stock.",
+        "source": "list",
+        "exclude": "",
+        "rename": "",
+        "link_map": "",
+        "extras": "",
         "top_heading": "Top brands",
-        "top_brands": "Wrigley's, Mars, TNCC, Pringles, Pascall, Musashi, Whittaker's, H2 Coco, Nestlé, Arnott's, RJ's, Cadbury",
         "footer_text": "<p>Can't see the brand you want? <a href=\"/search\">Search by product name</a>, or use <a href=\"/collections/quick-order\">Quick order</a> to add a whole list in one go.</p>",
         "color_scheme": "scheme-1"
       }

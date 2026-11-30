@@ -1,35 +1,103 @@
 {%- comment -%}
-  Brands A to Z. Every brand we carry, from snippets/brands-a-z-data.liquid (one line per brand: Name|target|tile image).
-  A brand with a collection links to it while the collection has products; otherwise it links to a product search
-  for the brand name, so no link lands on an empty page. Top brand tiles come from the "Top brands" setting.
-  Built 1 Dec 2026 for both shops (same file on worthyproducts.nz and dutchrusk.co.nz; only the data snippet differs).
+  Brands A to Z (same file on worthyproducts.nz and dutchrusk.co.nz).
+
+  Source "Live" reads shop.vendors: Shopify's own list of vendors that have at least one published product, so a new
+  brand appears the moment its first product is published and a brand whose products are all drafted drops off.
+  Source "Fixed list" reads snippets/brands-a-z-data.liquid instead (used while a shop's vendor field is not clean).
+
+  Each brand links to its brand collection when one exists with products (collection handle = the vendor name
+  handleized, or a "Vendor=handle" line under Collection links), otherwise to Shopify's vendor listing for it.
+  Top brand tiles are blocks; with no image picked, a tile uses assets/brand-tile-<tile key>.jpg.
 {%- endcomment -%}
-{%- capture raw -%}{%- render 'brands-a-z-data' -%}{%- endcapture -%}
-{%- assign rows = raw | strip | newline_to_br | split: '<br />' -%}
-{%- assign search_base = routes.search_url | append: '?type=product&options%5Bprefix%5D=last&q=' -%}
 {%- liquid
+  assign nl = '~~'
+  assign exclude = ',' | append: section.settings.exclude | replace: ', ', ',' | append: ',' | downcase
+  assign rename_lines = section.settings.rename | newline_to_br | split: '<br />'
+  assign link_lines = section.settings.link_map | newline_to_br | split: '<br />'
+  assign extra_lines = section.settings.extras | newline_to_br | split: '<br />'
+  assign entries = ''
+
+  if section.settings.source == 'live'
+    for v in shop.vendors
+      assign vkey = ',' | append: v | append: ',' | downcase
+      if exclude contains vkey
+        continue
+      endif
+      assign display = v
+      for line in rename_lines
+        assign pair = line | strip | split: '='
+        if pair[0] == v and pair[1] != blank
+          assign display = pair[1] | strip
+        endif
+      endfor
+      assign h = v | handleize
+      for line in link_lines
+        assign pair = line | strip | split: '='
+        if pair[0] == v and pair[1] != blank
+          assign h = pair[1] | strip
+        endif
+      endfor
+      assign col = collections[h]
+      if col != blank and col.all_products_count > 0
+        assign url = col.url
+      else
+        assign url = v | url_for_vendor
+      endif
+      assign entries = entries | append: display | append: '|' | append: url | append: nl
+    endfor
+  else
+    capture raw
+      render 'brands-a-z-data'
+    endcapture
+    assign rows = raw | strip | newline_to_br | split: '<br />'
+    for row in rows
+      assign parts = row | strip | split: '|'
+      assign name = parts[0] | strip
+      if name == blank
+        continue
+      endif
+      assign target = parts[1] | strip
+      assign kind = target | slice: 0, 2
+      assign value = target | remove_first: kind
+      assign q = name | url_encode
+      assign url = routes.search_url | append: '?type=product&options%5Bprefix%5D=last&q=' | append: q
+      if kind == 'c:'
+        assign col = collections[value]
+        if col != blank and col.all_products_count > 0
+          assign url = col.url
+        endif
+      endif
+      assign entries = entries | append: name | append: '|' | append: url | append: nl
+    endfor
+  endif
+
+  for line in extra_lines
+    assign pair = line | strip | split: '='
+    if pair[0] != blank and pair[1] != blank
+      assign hh = pair[1] | strip
+      assign col = collections[hh]
+      if col != blank and col.all_products_count > 0
+        assign entries = entries | append: pair[0] | append: '|' | append: col.url | append: nl
+      endif
+    endif
+  endfor
+
+  assign list = entries | strip | split: nl | sort_natural
+  assign alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
   assign brand_total = 0
   assign letters_present = ''
   assign current = ''
+  assign previous = ''
 -%}
 {%- capture brand_groups -%}
-  {%- for row in rows -%}
-    {%- assign parts = row | strip | split: '|' -%}
+  {%- for item in list -%}
+    {%- assign parts = item | split: '|' -%}
     {%- assign name = parts[0] | strip -%}
-    {%- if name == blank -%}{%- continue -%}{%- endif -%}
-    {%- assign target = parts[1] | strip -%}
-    {%- assign kind = target | slice: 0, 2 -%}
-    {%- assign value = target | remove_first: kind -%}
-    {%- assign q = name | url_encode -%}
-    {%- assign url = search_base | append: q -%}
-    {%- if kind == 'c:' -%}
-      {%- assign col = collections[value] -%}
-      {%- if col != blank and col.all_products_count > 0 -%}
-        {%- assign url = col.url -%}
-      {%- endif -%}
-    {%- endif -%}
+    {%- assign url = parts[1] | strip -%}
+    {%- assign name_key = name | downcase -%}
+    {%- if name == blank or name_key == previous -%}{%- continue -%}{%- endif -%}
+    {%- assign previous = name_key -%}
     {%- assign first = name | slice: 0 | upcase -%}
-    {%- assign alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' -%}
     {%- unless alpha contains first -%}{%- assign first = '#' -%}{%- endunless -%}
     {%- if first != current -%}
       {%- unless current == '' -%}</ul></div>{%- endunless -%}
@@ -41,11 +109,9 @@
         <ul class="brands-az__list" role="list">
     {%- endif -%}
     {%- assign brand_total = brand_total | plus: 1 -%}
-    <li data-brand="{{ name | downcase | escape }}">
-      <a href="{{ url }}">{{ name | escape }}</a>
-    </li>
-    {%- if forloop.last -%}</ul></div>{%- endif -%}
+    <li data-brand="{{ name | downcase | escape }}"><a href="{{ url }}">{{ name | escape }}</a></li>
   {%- endfor -%}
+  {%- unless current == '' -%}</ul></div>{%- endunless -%}
 {%- endcapture -%}
 
 <div class="section__inner gradient color-{{ section.settings.color_scheme }} pt-s05 pb-s05">
@@ -71,41 +137,38 @@
       </nav>
     </div>
 
-    {%- assign tops = section.settings.top_brands | split: ',' -%}
-    {%- if tops.size > 0 -%}
+    {%- if section.blocks.size > 0 -%}
       <div class="brands-az__top" data-top>
         <h2 class="brands-az__subhead">{{ section.settings.top_heading }}</h2>
         <ul class="brands-az__tiles" role="list">
-          {%- for t in tops -%}
-            {%- assign tname = t | strip -%}
-            {%- for row in rows -%}
-              {%- assign parts = row | strip | split: '|' -%}
-              {%- assign pname = parts[0] | strip -%}
-              {%- if pname == tname -%}
-                {%- assign target = parts[1] | strip -%}
-                {%- assign kind = target | slice: 0, 2 -%}
-                {%- assign value = target | remove_first: kind -%}
-                {%- assign q = tname | url_encode -%}
-                {%- assign url = search_base | append: q -%}
-                {%- if kind == 'c:' and collections[value].all_products_count > 0 -%}{%- assign url = collections[value].url -%}{%- endif -%}
-                {%- assign img_handle = parts[2] | strip -%}
-                {%- assign img = nil -%}
-                {%- assign bleed = false -%}
-                {%- if img_handle != blank -%}
-                  {%- assign img = collections[img_handle].featured_image -%}
-                  {%- if collections[img_handle].image -%}{%- assign bleed = true -%}{%- endif -%}
-                {%- endif -%}
-                <li>
-                  <a class="brands-az__tile" href="{{ url }}">
-                    <span class="brands-az__tile-media{% if bleed %} brands-az__tile-media--bleed{% endif %}">
-                      {%- if img -%}{{ img | image_url: width: 400 | image_tag: loading: 'lazy', widths: '200,300,400', sizes: '(min-width: 990px) 180px, 30vw', alt: tname }}{%- else -%}<span class="brands-az__tile-word">{{ tname }}</span>{%- endif -%}
-                    </span>
-                    <span class="brands-az__tile-name">{{ tname }}</span>
-                  </a>
-                </li>
-                {%- break -%}
-              {%- endif -%}
-            {%- endfor -%}
+          {%- for block in section.blocks -%}
+            {%- assign tname = block.settings.brand | strip -%}
+            {%- if tname == blank -%}{%- continue -%}{%- endif -%}
+            {%- assign url = nil -%}
+            {%- if block.settings.collection != blank and block.settings.collection.all_products_count > 0 -%}
+              {%- assign url = block.settings.collection.url -%}
+            {%- else -%}
+              {%- assign tkey = tname | downcase -%}
+              {%- for item in list -%}
+                {%- assign parts = item | split: '|' -%}
+                {%- assign pk = parts[0] | strip | downcase -%}
+                {%- if pk == tkey -%}{%- assign url = parts[1] | strip -%}{%- break -%}{%- endif -%}
+              {%- endfor -%}
+            {%- endif -%}
+            {%- if url == blank -%}{%- continue -%}{%- endif -%}
+            <li {{ block.shopify_attributes }}>
+              <a class="brands-az__tile" href="{{ url }}">
+                <span class="brands-az__tile-media">
+                  {%- if block.settings.image != blank -%}
+                    {{ block.settings.image | image_url: width: 800 | image_tag: loading: 'lazy', widths: '300,400,600,800', sizes: '(min-width: 990px) 200px, (min-width: 750px) 25vw, 33vw', alt: tname }}
+                  {%- else -%}
+                    {%- assign file = 'brand-tile-' | append: block.settings.tile_key | append: '.jpg' -%}
+                    <img src="{{ file | asset_img_url: '400x' }}" srcset="{{ file | asset_img_url: '300x' }} 300w, {{ file | asset_img_url: '400x' }} 400w, {{ file | asset_img_url: '600x' }} 600w, {{ file | asset_url }} 800w" sizes="(min-width: 990px) 200px, (min-width: 750px) 25vw, 33vw" width="800" height="800" loading="lazy" alt="{{ tname | escape }}">
+                  {%- endif -%}
+                </span>
+                <span class="brands-az__tile-name">{{ tname }}</span>
+              </a>
+            </li>
           {%- endfor -%}
         </ul>
       </div>
@@ -137,17 +200,14 @@
   .brands-az__top{margin-bottom:4rem}
   .brands-az__tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.4rem;list-style:none;margin:1.2rem 0 0;padding:0}
   .brands-az__tile{display:block;text-decoration:none;color:inherit}
-  .brands-az__tile-media{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border:1px solid var(--baz-line);background:#fff;padding:12%;overflow:hidden}
-  .brands-az__tile-media img{width:100%;height:100%;object-fit:contain;transition:transform .3s ease}
-  .brands-az__tile:hover img{transform:scale(1.05)}
-  .brands-az__tile-media--bleed{padding:0}
-  .brands-az__tile-media--bleed img{object-fit:cover}
-  .brands-az__tile-word{font-size:1.8rem;font-weight:600;text-align:center}
+  .brands-az__tile-media{display:block;aspect-ratio:1;overflow:hidden;background:#f5f1ea}
+  .brands-az__tile-media img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s ease}
+  .brands-az__tile:hover img{transform:scale(1.04)}
   .brands-az__tile-name{display:block;margin-top:.8rem;font-size:1.4rem;font-weight:600}
   .brands-az__group{scroll-margin-top:16rem;padding:2rem 0;border-top:1px solid var(--baz-line);display:grid;grid-template-columns:8rem 1fr;gap:1.6rem}
   .brands-az__letter{font-size:2.8rem;letter-spacing:0;line-height:1;margin:0}
   .brands-az__list{list-style:none;margin:0;padding:0;columns:4;column-gap:2.4rem}
-  .brands-az__list li{break-inside:avoid;padding:.5rem 0;font-size:1.5rem;display:flex;align-items:baseline;gap:.6rem}
+  .brands-az__list li{break-inside:avoid;padding:.5rem 0;font-size:1.5rem}
   .brands-az__list a{color:inherit;text-decoration:none}
   .brands-az__list a:hover{text-decoration:underline;text-underline-offset:.3rem}
   .brands-az__none{padding:2rem 0;font-size:1.5rem}
@@ -189,15 +249,35 @@
   "name": "Brands A to Z",
   "tag": "section",
   "class": "section section-brands-a-z",
+  "max_blocks": 18,
   "settings": [
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Brands A to Z" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Shop by brand" },
     { "type": "select", "id": "heading_size", "label": "Heading size", "default": "h1", "options": [ { "value": "h2", "label": "Small" }, { "value": "h1", "label": "Medium" }, { "value": "h0", "label": "Large" } ] },
     { "type": "textarea", "id": "intro", "label": "Intro", "info": "[count] is replaced with the number of brands.", "default": "[count] brands we carry. Pick one to see every pack size we stock." },
+    { "type": "header", "content": "Brand list" },
+    { "type": "select", "id": "source", "label": "Where the list comes from", "default": "live", "options": [ { "value": "live", "label": "Live: every vendor with a published product" }, { "value": "list", "label": "Fixed list (snippet)" } ] },
+    { "type": "text", "id": "exclude", "label": "Hide these vendors", "info": "Comma separated, exactly as the vendor is spelt." },
+    { "type": "textarea", "id": "rename", "label": "Show a vendor under another name", "info": "One per line: Vendor=Name to show" },
+    { "type": "textarea", "id": "link_map", "label": "Collection links", "info": "Only when the brand collection handle is not the vendor name. One per line: Vendor=collection-handle" },
+    { "type": "textarea", "id": "extras", "label": "Extra entries (sub-brands)", "info": "One per line: Name=collection-handle" },
+    { "type": "header", "content": "Top brands" },
     { "type": "text", "id": "top_heading", "label": "Top brands heading", "default": "Top brands" },
-    { "type": "textarea", "id": "top_brands", "label": "Top brands", "info": "Brand names, comma separated, exactly as in the A to Z list." },
     { "type": "richtext", "id": "footer_text", "label": "Text under the list" },
     { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" }
-  ]
+  ],
+  "blocks": [
+    {
+      "type": "brand",
+      "name": "Top brand",
+      "settings": [
+        { "type": "text", "id": "brand", "label": "Brand name", "info": "As shown in the A to Z list." },
+        { "type": "collection", "id": "collection", "label": "Link to collection", "info": "Optional. Otherwise the brand's A to Z link is used." },
+        { "type": "image_picker", "id": "image", "label": "Tile image", "info": "Optional. Square, 800px or larger." },
+        { "type": "text", "id": "tile_key", "label": "Built-in tile", "info": "Used when no image is picked: assets/brand-tile-<this>.jpg" }
+      ]
+    }
+  ],
+  "presets": [ { "name": "Brands A to Z" } ]
 }
 {% endschema %}
