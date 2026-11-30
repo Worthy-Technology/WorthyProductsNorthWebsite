@@ -526,13 +526,13 @@
             "promo_footer_button_link": "shopify://collections/chocolate-blocks-wholesale-nz",
             "promo_footer_button_style": "link",
             "promo_footer_show_arrow": true,
-            "promo_text_size": "h4-size",
+            "promo_text_size": "h6-size",
             "promo_text_style": "text-heading",
             "promo_aspect_ratio": "adapt",
             "promo_image_overlay_opacity": 0,
             "promo_1_show": true,
             "promo_1_image": "shopify://shop_images/wp-menu2-christmas-feature.jpg",
-            "promo_1_text": "<h3>Christmas stock</h3><p>Gift blocks, share bags and stocking fillers</p>",
+            "promo_1_text": "<p><strong>Christmas stock</strong><br>Gift blocks, share bags and stocking fillers</p>",
             "promo_1_url": "shopify://collections/chocolate-blocks-wholesale-nz",
             "promo_1_text_position": "justify-start items-start",
             "promo_1_text_alignment": "left",
@@ -566,7 +566,7 @@
         "menu2026_feature"
       ],
       "custom_css": [
-        ".mega-promos .media,.mega-promos .promo-image,.mega-promos a:after{border-radius:0}.mega-promos--text_promo .promo-image{border:1px solid #ebe8e2}.mega-menu__link--level-2{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase}.mega-menu__list .list-unstyled a{font-size:14px;padding:5px 0}.mega-promo-header{font-size:12px!important;letter-spacing:.09em;text-transform:uppercase}.menu-drawer .promo-card--grid{grid-template-columns:1fr 1fr!important}"
+        ".mega-promos .media,.mega-promos .promo-image,.mega-promos a:after,.mega-promos .promo-card{border-radius:0}.mega-promos--text_promo .promo-image{border:1px solid #ebe8e2}.mega-menu__link--level-2{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase}.mega-menu__list .list-unstyled a{font-size:14px;padding:5px 0}.mega-promo-header{font-size:12px!important;letter-spacing:.09em;text-transform:uppercase}.menu-drawer .promo-card--grid{grid-template-columns:1fr 1fr!important}"
       ]
     }
   },
