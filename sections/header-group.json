@@ -566,7 +566,7 @@
         "menu2026_feature"
       ],
       "custom_css": [
-        ".mega-promos .media,.mega-promos .promo-card,.mega-promos a.promo-card--text-container:after{border-radius:0}.mega-menu__list .mega-menu__link--level-2{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase}.mega-menu__list .list-unstyled .mega-menu__link{font-size:14px;line-height:1.5;padding:5px 0}.mega-promos .promo-card--text__heading{font-size:14px;font-weight:500}.mega-promo-header{font-size:12px!important;letter-spacing:.09em;text-transform:uppercase}"
+        ".mega-promos .media,.mega-promos .promo-card,.mega-promos a:after{border-radius:0}.mega-menu__link--level-2{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase}.mega-menu__list .list-unstyled a{font-size:14px;padding:5px 0}.mega-promos .promo-card--text__heading{font-size:14px}.mega-promo-header{font-size:12px!important;letter-spacing:.09em;text-transform:uppercase}.menu-drawer .promo-card--grid{grid-template-columns:1fr 1fr!important;gap:10px}"
       ]
     }
   },
