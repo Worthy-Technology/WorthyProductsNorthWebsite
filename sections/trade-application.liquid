@@ -88,7 +88,28 @@
   .ta-ac-list li.is-active, .ta-ac-list li:hover { background:var(--ta-tint); }
   .ta-ac-by { padding:6px 12px 2px; font-size:11px; color:var(--ta-muted); text-align:right; }
   .ta-hp { position:absolute !important; left:-9999px !important; width:1px; height:1px; overflow:hidden; }
+  .ta-radios.ta-radios-3 { grid-template-columns:repeat(3,1fr); }
+  .ta-upload { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:20px; }
+  .ta-upload [hidden] { display:none !important; }
+  .ta-drop { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:168px; padding:18px; border:1.5px dashed #b9c1cf; border-radius:8px; background:#fff; text-align:center; cursor:pointer; font-size:14px; font-weight:400; color:var(--ta-muted); margin:0; }
+  .ta-drop:hover, .ta-drop:focus-within { border-color:var(--ta-blue); background:var(--ta-tint); }
+  .ta-drop svg { width:30px; height:30px; color:var(--ta-blue); }
+  .ta-drop strong { color:var(--ta-blue); font-size:15px; font-weight:600; }
+  .ta-drop input[type=file] { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+  .ta .is-bad .ta-drop { border-color:var(--ta-red); }
+  .ta-file { display:flex; align-items:center; gap:14px; min-height:168px; padding:14px; border:1px solid var(--ta-line); border-radius:8px; background:#fff; }
+  .ta-file-thumb { width:120px; height:84px; flex:none; border-radius:6px; border:1px solid var(--ta-line); background:var(--ta-tint) center/cover no-repeat; display:flex; align-items:center; justify-content:center; color:var(--ta-blue); font-weight:700; font-size:15px; }
+  .ta .ta-file-thumb:empty { display:flex; } /* the theme hides empty divs */
+  .ta-file-meta { min-width:0; flex:1; font-size:14px; color:var(--ta-muted); }
+  .ta-file-name { display:block; font-weight:600; color:var(--ta-text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ta-file-remove { margin-top:8px; background:#fff; border:1px solid var(--ta-line); border-radius:6px; padding:6px 12px; font:inherit; font-size:13px; cursor:pointer; color:var(--ta-text); min-height:32px; }
+  .ta-file-busy .ta-file-thumb { animation:ta-pulse 1.2s ease-in-out infinite; }
+  @keyframes ta-pulse { 50% { opacity:.45; } }
+  .ta-upload-tip { color:var(--ta-muted); font-size:13px; margin:12px 0 0; }
   @media (max-width:640px) {
+    .ta-radios.ta-radios-3 { grid-template-columns:1fr; }
+    .ta-upload { grid-template-columns:1fr; }
+    .ta-drop, .ta-file { min-height:120px; }
     .ta { padding:16px 12px 40px; }
     .ta h1 { font-size:24px; }
     .ta-card { padding:18px 16px; border-radius:10px; }
@@ -115,6 +136,7 @@
     <li data-step-tab="2">2. People<span>Contacts and references</span></li>
     <li data-step-tab="3">3. Terms<span>Accept and sign</span></li>
     <li data-step-tab="4">4. Direct debit<span>Bank authority</span></li>
+    <li data-step-tab="5">5. Photo ID<span>Upload and send</span></li>
   </ol>
 
   <div class="ta-card">
@@ -319,6 +341,37 @@
         </div>
       </fieldset>
 
+      {%- comment -%} STEP 5 {%- endcomment -%}
+      <fieldset class="ta-step" data-step="5" hidden>
+        <h2>Photo ID</h2>
+        <p class="ta-sub">Please upload a photo or scan of the ID of the person signing this application.</p>
+        <div class="ta-note"><strong>Why we ask:</strong> it lets us confirm who is opening the account and signing for it, and helps protect you and us from fraud.<br><strong>How we look after it:</strong> your file is checked and turned into a plain image, then sent only to our accounts team with your application. It is not kept on our website or servers, and it is not included in the copy emailed to you.</div>
+        <div class="ta-field ta-full" data-field="idType">
+          <div class="ta-legend ta-req" id="ta-id-label">Type of ID</div>
+          <div class="ta-radios ta-radios-3" role="radiogroup" aria-labelledby="ta-id-label">
+            <label><input type="radio" name="idType" value="NZ driver licence"> NZ driver licence</label>
+            <label><input type="radio" name="idType" value="Passport"> Passport</label>
+            <label><input type="radio" name="idType" value="Other national identity card"> Other national ID card</label>
+          </div>
+          <div class="ta-err"></div>
+        </div>
+        <div class="ta-upload">
+          <div data-field="idFront" data-upload="front">
+            <div class="ta-legend ta-req" data-upload-label>Front</div>
+            <label class="ta-drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><strong>Choose a file or take a photo</strong><span>or drop it here</span><input type="file" accept="image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf" aria-label="Upload the front of your ID"></label>
+            <div class="ta-file" hidden><div class="ta-file-thumb"></div><div class="ta-file-meta"><span class="ta-file-name"></span><span class="ta-file-size"></span><br><button type="button" class="ta-file-remove">Remove</button></div></div>
+            <div class="ta-err"></div>
+          </div>
+          <div data-field="idBack" data-upload="back">
+            <div class="ta-legend" data-upload-label>Back <span class="ta-opt">(optional)</span></div>
+            <label class="ta-drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><strong>Choose a file or take a photo</strong><span>or drop it here</span><input type="file" accept="image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf" aria-label="Upload the back of your ID (optional)"></label>
+            <div class="ta-file" hidden><div class="ta-file-thumb"></div><div class="ta-file-meta"><span class="ta-file-name"></span><span class="ta-file-size"></span><br><button type="button" class="ta-file-remove">Remove</button></div></div>
+            <div class="ta-err"></div>
+          </div>
+        </div>
+        <p class="ta-upload-tip">JPG, PNG or PDF, up to 8 MB each. Make sure all four corners are in the picture and the writing is easy to read.</p>
+      </fieldset>
+
       <div class="ta-alert" id="ta-alert" role="alert" hidden></div>
       <div class="ta-nav">
         <button type="button" class="ta-btn ta-ghost" id="ta-back" hidden>Back</button>
@@ -330,7 +383,7 @@
     <div class="ta-done" id="ta-done" hidden tabindex="-1">
       <div class="ta-done-icon">&#10003;</div>
       <h2>Application sent</h2>
-      <p>Thank you. Your signed Account Application and Direct Debit Authority have been sent to our team, and a copy is on its way to <strong id="ta-done-email"></strong>.</p>
+      <p>Thank you. Your signed Account Application and Direct Debit Authority and your photo ID have been sent to our team, and a copy of your forms is on its way to <strong id="ta-done-email"></strong>.</p>
       <p>One of our friendly team members will be in touch shortly.</p>
     </div>
   </div>
@@ -455,6 +508,100 @@
     if (second.checked) pads.ddSignature2.size(); else pads.ddSignature2.clear();
   });
 
+  /* ---------- photo ID ----------
+     Photos are shrunk in the browser to keep the upload small. The server checks
+     every file again, redraws it as a plain image and never keeps it. */
+  var ID_MAX = 8 * 1024 * 1024, uploads = {}, preparing = 0;
+  function readBytes(blob) {
+    if (blob.arrayBuffer) return blob.arrayBuffer().then(function (b) { return new Uint8Array(b); });
+    return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(new Uint8Array(r.result)); }; r.onerror = no; r.readAsArrayBuffer(blob); });
+  }
+  function kindOf(b) {
+    if (b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) return 'jpeg';
+    if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) return 'png';
+    if (b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46 && b[4] === 0x2D) return 'pdf';
+    return '';
+  }
+  function base64(bytes) {
+    var out = '', step = 0x8000;
+    for (var i = 0; i < bytes.length; i += step) out += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+    return btoa(out);
+  }
+  function shrink(file) {
+    return new Promise(function (ok) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var s = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * s)); c.height = Math.max(1, Math.round(img.naturalHeight * s));
+        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        if (!c.toBlob) return ok(null);
+        c.toBlob(function (blob) { ok(blob && blob.size ? blob : null); }, 'image/jpeg', 0.85);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); ok(null); };
+      img.src = url;
+    });
+  }
+  var sizeText = function (n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; };
+  var idBoxes = {};
+  [].forEach.call(root.querySelectorAll('[data-upload]'), function (box) {
+    var side = box.dataset.upload, field = box.dataset.field;
+    var input = box.querySelector('input[type=file]'), drop = box.querySelector('.ta-drop'), card = box.querySelector('.ta-file');
+    var thumb = card.querySelector('.ta-file-thumb'), turn = 0, preview = null;
+    idBoxes[side] = box;
+    function reset() {
+      turn++; delete uploads[side];
+      if (preview) { URL.revokeObjectURL(preview); preview = null; }
+      input.value = ''; card.hidden = true; drop.hidden = false; card.classList.remove('ta-file-busy');
+      thumb.style.backgroundImage = ''; thumb.textContent = '';
+    }
+    box.reset = reset;
+    function show(name, size, blob, kind) {
+      card.querySelector('.ta-file-name').textContent = name;
+      card.querySelector('.ta-file-size').textContent = size;
+      if (blob && kind !== 'pdf') { preview = URL.createObjectURL(blob); thumb.style.backgroundImage = 'url("' + preview + '")'; thumb.textContent = ''; }
+      else { thumb.style.backgroundImage = ''; thumb.textContent = kind === 'pdf' ? 'PDF' : ''; }
+      drop.hidden = true; card.hidden = false;
+    }
+    function refuse(message) { reset(); setError(field, message); }
+    function take(file) {
+      reset(); clearError(field);
+      if (!file) return;
+      if (file.size > 40 * 1024 * 1024) return refuse('This file is too large. Please choose a smaller photo or scan.');
+      var mine = turn;
+      preparing++; card.classList.add('ta-file-busy'); show(file.name || 'Your file', 'Getting it ready...', null, '');
+      readBytes(file.slice(0, 16)).then(function (head) {
+        var kind = kindOf(head);
+        if (!kind) throw new Error('type');
+        if (kind === 'pdf' && file.size > ID_MAX) throw new Error('big');
+        if (kind === 'pdf') return readBytes(file).then(function (b) { return { b64: base64(b), size: file.size, kind: 'pdf', blob: null }; });
+        return shrink(file).then(function (small) {
+          var use = small && small.size < file.size ? small : file;
+          if (use.size > ID_MAX) throw new Error('big');
+          return readBytes(use).then(function (b) { return { b64: base64(b), size: use.size, kind: kind, blob: use }; });
+        });
+      }).then(function (r) {
+        if (mine !== turn) return;
+        uploads[side] = r; card.classList.remove('ta-file-busy');
+        show(file.name || 'Your file', sizeText(r.size) + (r.kind === 'pdf' ? ', PDF' : ''), r.blob, r.kind);
+      }).catch(function (err) {
+        if (mine !== turn) return;
+        var m = err && err.message;
+        refuse(m === 'type' ? 'Only JPG, PNG or PDF files can be uploaded.' : m === 'big' ? 'This file is over 8 MB. Please choose a smaller photo or scan.' : 'This file could not be read. Please try another photo or scan.');
+      }).then(function () { preparing--; });
+    }
+    input.addEventListener('change', function () { take(input.files && input.files[0]); });
+    card.querySelector('.ta-file-remove').addEventListener('click', function () { reset(); });
+  });
+  function syncIdType() {
+    var passport = val('idType') === 'Passport';
+    idBoxes.front.querySelector('[data-upload-label]').textContent = passport ? 'Photo page' : 'Front';
+    idBoxes.back.hidden = passport;
+    if (passport) idBoxes.back.reset();
+  }
+  [].forEach.call(form.querySelectorAll('[name=idType]'), function (r) { r.addEventListener('change', syncIdType); });
+
   /* ---------- errors ---------- */
   function holder(name) {
     var special = root.querySelector('[data-field="' + name + '"]') || root.querySelector('[data-sig="' + name + '"]');
@@ -518,6 +665,11 @@
       if (!pads.ddSignature.png()) bad.push(['ddSignature', 'Please sign in the box']);
       if (second.checked && !pads.ddSignature2.png()) bad.push(['ddSignature2', 'Please add the second signature, or untick the box above']);
     }
+    if (step === 5) {
+      if (!val('idType')) bad.push(['idType', 'Please choose the type of ID']);
+      if (preparing) bad.push(['idFront', 'Your file is still being prepared. Please wait a moment and try again.']);
+      else if (!uploads.front) bad.push(['idFront', 'Please upload a photo or scan of your ID']);
+    }
     bad.forEach(function (b) { setError(b[0], b[1]); });
     if (bad.length) {
       var h = holder(bad[0][0]);
@@ -552,7 +704,7 @@
   var FIELD_STEP = { companyName:1, companyRegNumber:1, companyType:1, businessAddress:1, deliveryAddress:1, email:1, estimatedPurchases:1,
     contactName:2, contactMobile:2, contactEmail:2, accountsEmail:2, director1Name:2, director1Phone:2, ref1Name:2, ref1Phone:2, ref2Name:2, ref2Phone:2,
     acceptTerms:3, acceptName:3, acceptDesignation:3, acceptSignature:3, guarantorName:3, guarantorPosition:3, guarantorSignature:3,
-    ddAccountName:4, ddBankName:4, ddBank:4, ddBranch:4, ddAccount:4, ddSuffix:4, ddAuthorise:4, ddSignature:4 };
+    ddAccountName:4, ddBankName:4, ddBank:4, ddBranch:4, ddAccount:4, ddSuffix:4, ddAuthorise:4, ddSignature:4, idType:5, idFront:5, idBack:5 };
 
   function payload() {
     var list = function (prefix, keys) { return [1, 2, 3].map(function (i) { var o = {}; keys.forEach(function (k) { o[k.toLowerCase()] = val(prefix + i + k); }); return o; }); };
@@ -568,6 +720,7 @@
      'ddAccountName','ddBankName','ddBank','ddBranch','ddAccount','ddSuffix'].forEach(function (k) { data[k] = val(k); });
     if (data.estimatedPurchases && data.estimatedPurchases.charAt(0) !== '$') data.estimatedPurchases = '$' + data.estimatedPurchases;
     data.references.forEach(function (r) { if (r.monthly && r.monthly.charAt(0) !== '$') r.monthly = '$' + r.monthly; });
+    data.idDocument = { type: val('idType'), front: uploads.front ? uploads.front.b64 : '', back: uploads.back ? uploads.back.b64 : '' };
     return data;
   }
 
@@ -576,7 +729,7 @@
   function submit() {
     sending = true; next.disabled = true; back.disabled = true; next.textContent = 'Sending your application...'; alertBox.hidden = true;
     var ctrl = window.AbortController ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 90000);
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 180000);
     var email = val('email');
     fetch(root.dataset.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(payload()), signal: ctrl ? ctrl.signal : undefined })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; }); })
@@ -584,17 +737,18 @@
         if (res.status === 200 && res.body.ok) {
           form.hidden = true; root.querySelector('.ta-steps').hidden = true;
           var done = root.querySelector('#ta-done'); root.querySelector('#ta-done-email').textContent = email; done.hidden = false;
-          form.reset(); Object.keys(pads).forEach(function (k) { pads[k].clear(); });
+          form.reset(); Object.keys(pads).forEach(function (k) { pads[k].clear(); }); Object.keys(idBoxes).forEach(function (k) { idBoxes[k].reset(); }); syncIdType();
           root.scrollIntoView({ behavior: 'smooth', block: 'start' }); done.focus({ preventScroll: true });
           return;
         }
         if (res.status === 422 && res.body.errors) {
-          var names = Object.keys(res.body.errors), first = 4;
-          names.forEach(function (n) { first = Math.min(first, FIELD_STEP[n] || 4); });
+          var names = Object.keys(res.body.errors), first = steps.length;
+          names.forEach(function (n) { first = Math.min(first, FIELD_STEP[n] || steps.length); });
           show(first, false);
           names.forEach(function (n) { setError(/^dd(Bank|Branch|Account|Suffix)$/.test(n) ? 'ddNumber' : n, res.body.errors[n]); });
           fail('Some details need another look. Please check the highlighted fields.');
-        } else if (res.status === 429) fail('We have received several applications from this connection. Please try again in an hour, or call us.');
+        } else if (res.status === 413) { show(5, false); fail('Your ID files are too large to send. Please use a smaller photo or scan.'); }
+        else if (res.status === 429) fail('We have received several applications from this connection. Please try again in an hour, or call us.');
         else fail('Sorry, we could not send your application. Please try again, or use the PDF forms below.');
       })
       .catch(function () { fail('Sorry, we could not reach our server. Please check your connection and try again.'); })
