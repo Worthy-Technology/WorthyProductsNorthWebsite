@@ -3,9 +3,13 @@
   SEO Updater script ("Buy {vendor} {title} at wholesale price. ..."). Titles already start with
   the brand, so the brand was doubled ("Buy NESTLE NESTLE ..."). Removes the doubled first word and
   puts the product name in normal case. Anything not in that pattern is returned unchanged.
+  Products with no description at all get the same standard line built from the product title.
   Usage: {% render 'wp-meta-description', d: page_description %}
 {%- endcomment -%}
 {%- liquid
+  if d == blank and request.page_type == 'product' and product
+    assign d = 'Buy ' | append: product.title | append: ' at wholesale price. Bulk supply for NZ dairies, supermarkets & convenience stores. Same-day dispatch before 10am. Worthy Products NZ.'
+  endif
   assign d = d | replace: '&#39;', "'" | replace: '&quot;', '"' | replace: '&lt;', '<' | replace: '&gt;', '>' | replace: '&amp;', '&'
   assign out = d
   assign marker = ' at wholesale price.'
@@ -32,7 +36,12 @@
       for w in words
         assign wu = w | upcase
         assign wl = w | downcase
-        if keep_list contains wu
+        assign w2 = wu | slice: 0, 2
+        assign wrest = wu | slice: 2, 20
+        assign wrest_digits = wrest | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9'
+        if w2 == '1X' and wrest != '' and wrest_digits == ''
+          assign nw = 'Case of ' | append: wrest
+        elsif keep_list contains wu
           assign nw = wu
         elsif forloop.first == false and small_list contains wl
           assign nw = wl

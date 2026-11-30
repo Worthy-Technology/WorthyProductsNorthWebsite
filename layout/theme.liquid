@@ -90,10 +90,10 @@ document.addEventListener('click', function (e) {
       {%- endif -%}
     </title>
 
-    {%- capture wp_desc -%}{%- if page_description -%}{%- render 'wp-meta-description', d: page_description -%}{%- endif -%}{%- endcapture -%}
+    {%- capture wp_desc -%}{%- render 'wp-meta-description', d: page_description -%}{%- endcapture -%}
     {%- assign wp_desc = wp_desc | strip -%}
     {%- if wp_desc == blank -%}{%- assign wp_desc = page_description -%}{%- endif -%}
-    {% if page_description %}
+    {% if wp_desc != blank %}
       <meta name="description" content="{{ wp_desc | escape }}">
     {% endif %}
 
