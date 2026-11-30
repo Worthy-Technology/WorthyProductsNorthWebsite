@@ -9,8 +9,14 @@
 {%- endcomment -%}
 {%- liquid
   # Products with no saved SEO description show a long body excerpt; use the standard line instead.
-  if request.page_type == 'product' and product and product.metafields.global.description_tag == blank
-    assign d = ''
+  if request.page_type == 'product' and product
+    assign wp_d0 = d | strip
+    assign wp_start = wp_d0 | slice: 0, 4
+    if product.metafields.global.description_tag == blank
+      assign d = ''
+    elsif wp_start != 'Buy ' and wp_d0.size > 155
+      assign d = ''
+    endif
   endif
   if d == blank and request.page_type == 'product' and product
     assign d = 'Buy ' | append: product.title | append: ' at wholesale price. Bulk supply for NZ dairies, supermarkets & convenience stores. Same-day dispatch before 10am. Worthy Products NZ.'
