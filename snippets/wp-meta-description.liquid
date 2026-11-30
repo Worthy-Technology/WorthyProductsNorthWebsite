@@ -6,6 +6,7 @@
   Usage: {% render 'wp-meta-description', d: page_description %}
 {%- endcomment -%}
 {%- liquid
+  assign d = d | replace: '&#39;', "'" | replace: '&quot;', '"' | replace: '&lt;', '<' | replace: '&gt;', '>' | replace: '&amp;', '&'
   assign out = d
   assign marker = ' at wholesale price.'
   if request.page_type == 'product' and d contains marker
