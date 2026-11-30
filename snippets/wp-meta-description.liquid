@@ -1,0 +1,63 @@
+{%- comment -%}
+  Worthy Products, 30 Nov 2026. Tidies product meta descriptions written in April 2026 by the
+  SEO Updater script ("Buy {vendor} {title} at wholesale price. ..."). Titles already start with
+  the brand, so the brand was doubled ("Buy NESTLE NESTLE ..."). Removes the doubled first word and
+  puts the product name in normal case. Anything not in that pattern is returned unchanged.
+  Usage: {% render 'wp-meta-description', d: page_description %}
+{%- endcomment -%}
+{%- liquid
+  assign out = d
+  assign marker = ' at wholesale price.'
+  if request.page_type == 'product' and d contains marker
+    assign head = d | split: marker | first
+    assign start = head | slice: 0, 4
+    if start == 'Buy '
+      assign tail = d | remove_first: head | remove_first: marker
+      assign name = head | remove_first: 'Buy ' | strip
+      assign words = name | split: ' '
+      if words.size > 1
+        assign w0 = words[0] | upcase
+        assign w1 = words[1] | upcase
+        if w0 == w1
+          assign name = name | remove_first: words[0] | strip
+          assign words = name | split: ' '
+        endif
+      endif
+      assign keep_upper = "NZ,BIC,OKF,M&M,M&M'S,C4,H2,TNCC,XL,XXL,BBQ,USA,UK,KFC,USB,LED,AA,AAA,DS5,GF,UHT,TV,PH"
+      assign keep_list = keep_upper | split: ','
+      assign small = 'and,of,with,in,for,the,or,on,to'
+      assign small_list = small | split: ','
+      assign fixed = ''
+      for w in words
+        assign wu = w | upcase
+        assign wl = w | downcase
+        if keep_list contains wu
+          assign nw = wu
+        elsif forloop.first == false and small_list contains wl
+          assign nw = wl
+        else
+          assign has_digit = false
+          for n in (0..9)
+            assign ns = n | append: ''
+            if w contains ns
+              assign has_digit = true
+              break
+            endif
+          endfor
+          if has_digit
+            assign nw = wl
+          else
+            assign nw = wl | capitalize
+          endif
+        endif
+        if fixed == ''
+          assign fixed = nw
+        else
+          assign fixed = fixed | append: ' ' | append: nw
+        endif
+      endfor
+      assign out = 'Buy ' | append: fixed | append: marker | append: tail
+    endif
+  endif
+  echo out
+-%}
