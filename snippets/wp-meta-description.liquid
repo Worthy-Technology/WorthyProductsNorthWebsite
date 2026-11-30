@@ -8,6 +8,10 @@
   Usage: {% render 'wp-meta-description', d: page_description %}
 {%- endcomment -%}
 {%- liquid
+  # Products with no saved SEO description show a long body excerpt; use the standard line instead.
+  if request.page_type == 'product' and product and product.metafields.global.description_tag == blank
+    assign d = ''
+  endif
   if d == blank and request.page_type == 'product' and product
     assign d = 'Buy ' | append: product.title | append: ' at wholesale price. Bulk supply for NZ dairies, supermarkets & convenience stores. Same-day dispatch before 10am. Worthy Products NZ.'
   endif
