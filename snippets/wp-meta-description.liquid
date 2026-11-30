@@ -4,6 +4,7 @@
   the brand, so the brand was doubled ("Buy NESTLE NESTLE ..."). Removes the doubled first word and
   puts the product name in normal case. Anything not in that pattern is returned unchanged.
   Products with no description at all get the same standard line built from the product title.
+  1 Dec 2026: product lines end with the standard ending; collections get it when it fits in 155 characters.
   Usage: {% render 'wp-meta-description', d: page_description %}
 {%- endcomment -%}
 {%- liquid
@@ -12,6 +13,7 @@
   endif
   assign d = d | replace: '&#39;', "'" | replace: '&quot;', '"' | replace: '&lt;', '<' | replace: '&gt;', '>' | replace: '&amp;', '&'
   assign out = d
+  assign wp_end = 'Same-day dispatch before 10am, or pick up in Mount Roskill.'
   assign marker = ' at wholesale price.'
   if request.page_type == 'product' and d contains marker
     assign head = d | split: marker | first
@@ -66,8 +68,27 @@
           assign fixed = fixed | append: ' ' | append: nw
         endif
       endfor
-      assign out = 'Buy ' | append: fixed | append: marker | append: tail
+      assign out = 'Buy ' | append: fixed | append: ' at wholesale price. Bulk supply for NZ shops. ' | append: wp_end
+      if out.size > 155
+        assign out = 'Buy ' | append: fixed | append: ' wholesale. ' | append: wp_end
+      endif
     endif
+  endif
+
+  # 1 Dec 2026: standard ending on collection descriptions (SEO playbook, Stock4Shops idea 3).
+  # Added only when the description does not already say it and the result stays within 155 characters.
+  if request.page_type == 'collection' and out != blank
+    unless out contains '10am' or out contains 'Mount Roskill'
+      assign wp_try = out | strip
+      assign wp_last = wp_try | slice: -1, 1
+      unless wp_last == '.' or wp_last == '!' or wp_last == '?'
+        assign wp_try = wp_try | append: '.'
+      endunless
+      assign wp_try = wp_try | append: ' ' | append: wp_end
+      if wp_try.size <= 155
+        assign out = wp_try
+      endif
+    endunless
   endif
   echo out
 -%}
