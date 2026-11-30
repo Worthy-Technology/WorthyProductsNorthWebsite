@@ -424,7 +424,12 @@
       {{ product.featured_media | image_url: width: 1024 | prepend: "https:" | json }}
     {%- endif -%}
   ],
-  "description": {{ product.description | strip_html | truncate: 250 | json }},
+  {%- assign wp_ld_desc = product.description | strip_html | strip -%}
+  {%- if wp_ld_desc == blank -%}
+    {%- capture wp_ld_desc -%}{%- render 'wp-meta-description', d: '' -%}{%- endcapture -%}
+    {%- assign wp_ld_desc = wp_ld_desc | strip -%}
+  {%- endif %}
+  "description": {{ wp_ld_desc | truncate: 250 | json }},
   "sku": {{ product.selected_or_first_available_variant.sku | default: product.id | json }},
   {%- assign wp_bc = product.selected_or_first_available_variant.barcode | strip | remove: ' ' -%}
   {%- assign wp_bc_rest = wp_bc | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9' -%}
@@ -437,10 +442,6 @@
   "brand": {
     "@type": "Brand",
     "name": {{ product.vendor | default: "Worthy Products" | json }}
-  },
-  "audience": {
-    "@type": "BusinessAudience",
-    "audienceType": "B2B Retailers, Gas Stations, Convenience Stores and Wholesalers"
   },
   "offers": {
     "@type": "Offer",
