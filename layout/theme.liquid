@@ -597,6 +597,7 @@ document.addEventListener('click', function (e) {
     {% endstyle %}
 
     {{ 'base.css' | asset_url | stylesheet_tag: preload: true }}
+    {% render 'nav-deals-pill' %}
 
     {%- if is_rtl -%}
       {{ 'rtl.css' | asset_url | stylesheet_tag }}
