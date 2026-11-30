@@ -47,7 +47,7 @@
     "card_show_vendor": true,
     "card_image_show_rating": false,
     "card_show_subtitle": true,
-    "card_include_collection_url": true,
+    "card_include_collection_url": false,
     "card_show_inventory": "in_stock",
     "card_highlight_badge_show": true,
     "card_highlight_badge_weight": "medium",

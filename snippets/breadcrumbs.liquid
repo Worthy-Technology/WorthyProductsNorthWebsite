@@ -59,6 +59,31 @@
   endcase
 
   assign truncate_words = breadcrumb_truncate | plus: 0
+
+  # Worthy Products, 1 Dec 2026: product cards now link to /products/handle (no collection in the URL),
+  # so pick a breadcrumb collection for the product: the brand collection matching the vendor,
+  # otherwise the first real collection (not a utility list, not hidden from search).
+  assign bc_col = collection
+  if template.name == 'product' and bc_col == blank
+    assign bc_skip = 'best-sellers,clearance,discounted-products,explore,new-arrivals,quick-order,all,frontpage' | split: ','
+    assign bc_vendor = product.vendor | downcase | remove: "'" | strip
+    for c in product.collections
+      assign bc_title = c.title | downcase | remove: "'" | strip
+      if bc_title == bc_vendor
+        assign bc_col = c
+        break
+      endif
+    endfor
+    if bc_col == blank
+      for c in product.collections
+        if bc_skip contains c.handle or c.metafields.seo.hidden == 1
+          continue
+        endif
+        assign bc_col = c
+        break
+      endfor
+    endif
+  endif
 -%}
 
 {%- if template.name == 'blog' and current_tags -%}
@@ -95,7 +120,7 @@
       </li>
 
     {%- elsif template.name == 'product' -%}
-      {%- if collection -%}
+      {%- if bc_col -%}
         {%- if show_collection -%}
           <li class="flex lh-15">
             <a class="breadcrumb__link full-unstyled-link tap-target--small" href="{{ routes.collections_url }}">{{ collections_label | escape }}</a>
@@ -104,7 +129,7 @@
         {%- endif -%}
 
         <li class="flex lh-15">
-          <a class="breadcrumb__link full-unstyled-link tap-target--small" href="{{ collection.url }}">{{ collection.title | escape }}</a>
+          <a class="breadcrumb__link full-unstyled-link tap-target--small" href="{{ bc_col.url }}">{{ bc_col.title | escape }}</a>
           {%- if is_product != true -%}<span class="breadcrumb__separator" aria-hidden="true">/</span>{%- endif -%}
         </li>
       {%- endif -%}
@@ -178,7 +203,7 @@
 
           {%- elsif template.name == 'product' -%}
             {%- assign product_index = 2 -%}
-            {%- if collection -%}
+            {%- if bc_col -%}
               {%- if show_collection -%}
                 {
                   "@type": "ListItem",
@@ -191,8 +216,8 @@
               {
                 "@type": "ListItem",
                 "position": {{ product_index }},
-                "name": {{ collection.title | json }},
-                "item": {{ shop.url | append: collection.url | json }}
+                "name": {{ bc_col.title | json }},
+                "item": {{ shop.url | append: bc_col.url | json }}
               },
               {%- if show_collection -%}
                 {%- assign product_index = 4 -%}
