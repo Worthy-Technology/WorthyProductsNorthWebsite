@@ -1,10 +1,10 @@
 {%- comment -%}
-  Deals in the main menu shows as a burgundy pill with white text, on the desktop nav and in the phone drawer.
+  Deals in the main menu shows as a red pill (#EB3D4F) with white text, on the desktop nav and in the phone drawer.
   Targets the ids the theme gives the "Deals" menu item. Added 1 Dec 2026. Delete this snippet and its render line in layout/theme.liquid to undo.
 {%- endcomment -%}
 <style>
-  #HeaderMenu-deals{background:#5c1018;border-radius:99px;padding:5px 30px 5px 14px;margin:6px 4px 7px 6px}
-  #HeaderMenu-deals a,#HeaderMenu-deals .icon,#HeaderDrawer-deals,#HeaderDrawer-deals .icon{color:#fff!important}
-  #HeaderMenu-deals:hover,details[open]>#HeaderMenu-deals{background:#7d1a26}
-  #HeaderDrawer-deals{background:#5c1018;border-radius:99px;margin:8px 24px;padding:10px 44px 10px 18px;width:auto}
+  #HeaderMenu-deals{background:#eb3d4f;border-radius:99px;padding:5px 30px 5px 14px;margin:6px 4px 7px 6px}
+  #HeaderMenu-deals a,#HeaderMenu-deals .icon,#HeaderDrawer-deals,#HeaderDrawer-deals .icon{color:#fff!important;font-weight:600}
+  #HeaderMenu-deals:hover,details[open]>#HeaderMenu-deals{background:#d42a3d}
+  #HeaderDrawer-deals{background:#eb3d4f;border-radius:99px;margin:8px 24px;padding:10px 44px 10px 18px;width:auto}
 </style>
