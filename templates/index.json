@@ -115,8 +115,8 @@
         "slide_x9GBMc": {
           "type": "slide",
           "settings": {
-            "image": "shopify://shop_images/Calypso_Banner_Dekstop.jpg",
-            "mobile_image": "shopify://shop_images/Calypso_Mobile_banner.jpg",
+            "image": "shopify://shop_images/Calypso_Dec_Banner_Desktop.jpg",
+            "mobile_image": "shopify://shop_images/Calypso_Dec_Banner_Mobile.jpg",
             "image_overlay_opacity": 24,
             "image_link": "shopify://collections/calypso",
             "horizontal_offset": 1,
@@ -241,8 +241,8 @@
         "slide_H2NovCc": {
           "type": "slide",
           "settings": {
-            "image": "shopify://shop_images/H2Coco_Nov_Banner_Desktop.jpg",
-            "mobile_image": "shopify://shop_images/H2Coco_Nov_Banner_Mobile.jpg",
+            "image": "shopify://shop_images/H2Coco_Dec_Banner_Desktop.jpg",
+            "mobile_image": "shopify://shop_images/H2Coco_Dec_Banner_Mobile.jpg",
             "image_overlay_opacity": 0,
             "image_link": "shopify://collections/h2-coco",
             "horizontal_offset": 1,
