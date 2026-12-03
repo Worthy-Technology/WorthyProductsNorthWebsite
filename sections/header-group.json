@@ -41,9 +41,19 @@
             "announcement_pages": "",
             "color_scheme": "scheme-7"
           }
+        },
+        "announcement_xmas2026": {
+          "type": "announcement",
+          "settings": {
+            "text": "<strong>Christmas:</strong> online ordering stays open all break. Last dispatch Thu 24 Dec, back Tue 5 Jan.",
+            "mobile_text": "<strong>Christmas:</strong> ordering open all break. Back Tue 5 Jan.",
+            "announcement_pages": "",
+            "color_scheme": "scheme-5"
+          }
         }
       },
       "block_order": [
+        "announcement_xmas2026",
         "announcement_7zLFcK",
         "announcement_kwmC4H",
         "announcement_tG3pLm"

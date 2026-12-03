@@ -128,7 +128,7 @@
     if (!opts.noFocus) root.querySelector('.why__btn').focus({ preventScroll: true });
 
     function close() {
-      store(phaseKey(c), '1');
+      store(c.key, String(Date.now()));
       root.classList.remove('is-open');
       document.removeEventListener('keydown', onKey, true);
       document.documentElement.style.overflow = prevOverflow;
@@ -147,13 +147,21 @@
     return root;
   }
 
-  /* Remembered per phase: one view from start, one reminder from cfg.remindFrom. */
-  function phaseKey(c) { return c.key + (c.remindFrom && Date.now() >= Date.parse(c.remindFrom) ? '-reminder' : ''); }
+  /* Shown again every cfg.everyDays (default 7) after the visitor closes it.
+     Stores the close time; an old '1' value counts as closed now. */
+  var DAY = 864e5;
+  function closedRecently(c) {
+    var v = store(c.key);
+    if (!v) return false;
+    var t = +v;
+    if (!t || t < 1e12) { store(c.key, String(Date.now())); return true; }
+    return Date.now() - t < (c.everyDays || 7) * DAY;
+  }
 
   function shouldShow(c) {
     var now = Date.now();
     if (now < Date.parse(c.start) || now > Date.parse(c.end)) return false;
-    if (store(phaseKey(c)) === '1') return false;
+    if (closedRecently(c)) return false;
     var p = location.pathname.toLowerCase();
     var skip = c.skipPaths || ['/cart', '/checkout', '/account', '/login', '/challenge', '/password', '/my-account', '/wp-admin', '/wp-login'];
     for (var i = 0; i < skip.length; i++) if (p.indexOf(skip[i]) !== -1) return false;
