@@ -1,0 +1,232 @@
+{%- comment -%}
+  Worthy Products, 4 Dec 2026. Product page tabs: Description / Ingredients / Nutrition / Pack details.
+  Rendered ONLY for products whose custom.content_v1 metafield is true (see snippets/product-block.liquid,
+  'description' block). Every other product keeps the theme's normal description block.
+  Data: custom.eyebrow, display_name, display_sub, ingredients, allergens_contains, allergens_may_contain,
+  advisories (one per line), dietary (comma separated), nutrition (json), unit_size. Carton quantity and
+  product codes are read live: custom.pack_size (Odoo), else the "1X12" part of the title; SKU from the variant.
+  Tabs with no data are not shown. Phones (640px and below) get tap-to-open sections.
+{%- endcomment -%}
+{%- liquid
+  assign pct_id = 'pct-' | append: product.id
+  assign pct_variant = product.selected_or_first_available_variant
+  assign pct_desc = product.description
+  assign pct_eyebrow = product.metafields.custom.eyebrow.value | strip
+  if pct_eyebrow == blank
+    assign pct_eyebrow = product.vendor
+  endif
+  assign pct_name = product.metafields.custom.display_name.value | strip
+  if pct_name == blank
+    assign pct_name = product.title | replace: '1x', 'X' | replace: '1X', 'X'
+  endif
+  assign pct_sub = product.metafields.custom.display_sub.value | strip
+
+  assign pct_ing = product.metafields.custom.ingredients.value | strip
+  assign pct_contains = product.metafields.custom.allergens_contains.value | strip
+  assign pct_may = product.metafields.custom.allergens_may_contain.value | strip
+  assign pct_adv_raw = product.metafields.custom.advisories.value | strip
+  assign pct_adv = blank
+  if pct_adv_raw != blank
+    assign pct_adv = pct_adv_raw | newline_to_br | split: '<br />'
+  endif
+  assign pct_diet = product.metafields.custom.dietary.value | strip
+  assign pct_nut = product.metafields.custom.nutrition.value
+  assign pct_rows = pct_nut.rows
+  assign pct_unit = product.metafields.custom.unit_size.value | strip
+
+  assign pct_carton = product.metafields.custom.pack_size.value | strip
+  if pct_carton == blank
+    assign pct_words = product.title | upcase | split: ' '
+    for w in pct_words
+      assign w2 = w | slice: 0, 2
+      assign wrest = w | slice: 2, 20
+      assign wrest_digits = wrest | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9'
+      if w2 == '1X' and wrest != '' and wrest_digits == ''
+        assign pct_carton = wrest
+        break
+      endif
+    endfor
+  endif
+  assign pct_sku = pct_variant.sku
+  assign pct_mfr = product.metafields.custom.vendor_product_code.value | strip
+
+  assign has_desc = false
+  if pct_desc != blank
+    assign has_desc = true
+  endif
+  assign has_ing = false
+  if pct_ing != blank
+    assign has_ing = true
+  endif
+  assign has_nut = false
+  if pct_rows.size > 0
+    assign has_nut = true
+  endif
+  assign has_pack = false
+  if pct_unit != blank or pct_carton != blank or pct_sku != blank or pct_mfr != blank
+    assign has_pack = true
+  endif
+
+  assign pct_first = ''
+  if has_desc
+    assign pct_first = 'd'
+  elsif has_ing
+    assign pct_first = 'i'
+  elsif has_nut
+    assign pct_first = 'n'
+  elsif has_pack
+    assign pct_first = 'p'
+  endif
+-%}
+
+<div class="pct quick-add-hidden" id="{{ pct_id }}" data-pct>
+  <style>
+    .pct{margin:0 0 8px;color:rgb(var(--color-foreground));--pct-line:rgba(var(--color-foreground),.14);--pct-muted:rgba(var(--color-foreground),.62);--pct-accent:rgb(var(--color-link))}
+    .pct *{box-sizing:border-box}
+    .pct__head{margin:0 0 22px}
+    .pct__eyebrow{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--pct-muted);margin:0 0 8px}
+    .pct__name{font-size:26px;font-weight:500;line-height:1.2;letter-spacing:-.01em;margin:0 0 6px;color:rgb(var(--color-foreground))}
+    .pct__sub{font-size:16px;margin:0}
+    .pct__tablist{display:flex;gap:28px;border-bottom:1px solid var(--pct-line);flex-wrap:wrap}
+    .pct__tab{font:inherit;font-size:14px;font-weight:600;color:var(--pct-muted);background:none;border:0;border-radius:0;box-shadow:none;padding:0 0 12px;margin:0 0 -1px;border-bottom:2px solid transparent;cursor:pointer;letter-spacing:.01em}
+    .pct__tab:hover{color:rgb(var(--color-foreground))}
+    .pct__tab[aria-selected=true]{color:rgb(var(--color-foreground));border-bottom-color:var(--pct-accent)}
+    .pct__acc{display:none}
+    .pct__panel{padding:24px 0 0}
+    .pct__panel[hidden]{display:none}
+    .pct__panel p{margin:0 0 14px;max-width:62ch}
+    .pct__panel p:last-child{margin-bottom:0}
+    .pct__label{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--pct-muted);margin:0 0 8px}
+    .pct__ing{line-height:1.75;margin:0 0 22px;max-width:62ch}
+    .pct__facts{border-top:1px solid var(--pct-line);margin:0}
+    .pct__facts>div{display:grid;grid-template-columns:140px 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--pct-line);font-size:14px}
+    .pct__facts dt{color:var(--pct-muted);margin:0}
+    .pct__facts dd{margin:0}
+    .pct__table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+    .pct__table caption{text-align:left;font-size:13px;color:var(--pct-muted);padding-bottom:12px}
+    .pct__table th{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--pct-muted);text-align:right;padding:0 0 10px;border-bottom:1px solid rgb(var(--color-foreground))}
+    .pct__table th:first-child{text-align:left}
+    .pct__table td{padding:11px 0;border-bottom:1px solid var(--pct-line);text-align:right}
+    .pct__table td:first-child{text-align:left}
+    .pct__table tr.is-sub td:first-child{padding-left:14px;color:var(--pct-muted)}
+    @media (max-width:640px){
+      .pct__name{font-size:22px}
+      .pct__tablist{display:none}
+      .pct__acc{display:flex;width:100%;justify-content:space-between;align-items:center;font:inherit;font-size:15px;font-weight:600;color:rgb(var(--color-foreground));background:none;border:0;border-radius:0;box-shadow:none;border-top:1px solid var(--pct-line);padding:16px 0;cursor:pointer;text-align:left}
+      .pct__acc:after{content:"+";font-weight:400;font-size:20px;color:var(--pct-muted);line-height:1}
+      .pct__acc[aria-expanded=true]:after{content:"\2212"}
+      .pct__panels>.pct__acc:last-of-type{border-bottom:1px solid var(--pct-line)}
+      .pct__panel{padding:0 0 20px}
+      .pct__facts>div{grid-template-columns:1fr;gap:2px}
+    }
+  </style>
+
+  <div class="pct__head">
+    {%- if pct_eyebrow != blank -%}<p class="pct__eyebrow">{{ pct_eyebrow | escape }}</p>{%- endif -%}
+    <h2 class="pct__name">{{ pct_name | escape }}</h2>
+    {%- if pct_sub != blank -%}<p class="pct__sub">{{ pct_sub | escape }}</p>{%- endif -%}
+  </div>
+
+  <div class="pct__tablist" role="tablist" aria-label="Product information">
+    {%- if has_desc -%}<button type="button" class="pct__tab" role="tab" id="{{ pct_id }}-t-d" aria-controls="{{ pct_id }}-p-d" aria-selected="{% if pct_first == 'd' %}true{% else %}false{% endif %}">Description</button>{%- endif -%}
+    {%- if has_ing -%}<button type="button" class="pct__tab" role="tab" id="{{ pct_id }}-t-i" aria-controls="{{ pct_id }}-p-i" aria-selected="{% if pct_first == 'i' %}true{% else %}false{% endif %}">Ingredients</button>{%- endif -%}
+    {%- if has_nut -%}<button type="button" class="pct__tab" role="tab" id="{{ pct_id }}-t-n" aria-controls="{{ pct_id }}-p-n" aria-selected="{% if pct_first == 'n' %}true{% else %}false{% endif %}">Nutrition</button>{%- endif -%}
+    {%- if has_pack -%}<button type="button" class="pct__tab" role="tab" id="{{ pct_id }}-t-p" aria-controls="{{ pct_id }}-p-p" aria-selected="{% if pct_first == 'p' %}true{% else %}false{% endif %}">Pack details</button>{%- endif -%}
+  </div>
+
+  <div class="pct__panels">
+    {%- if has_desc -%}
+      <button type="button" class="pct__acc" aria-controls="{{ pct_id }}-p-d" aria-expanded="{% if pct_first == 'd' %}true{% else %}false{% endif %}">Description</button>
+      <section class="pct__panel" id="{{ pct_id }}-p-d" role="tabpanel" aria-labelledby="{{ pct_id }}-t-d"{% unless pct_first == 'd' %} hidden{% endunless %}>
+        <div class="rte">{{ pct_desc }}</div>
+      </section>
+    {%- endif -%}
+
+    {%- if has_ing -%}
+      <button type="button" class="pct__acc" aria-controls="{{ pct_id }}-p-i" aria-expanded="{% if pct_first == 'i' %}true{% else %}false{% endif %}">Ingredients</button>
+      <section class="pct__panel" id="{{ pct_id }}-p-i" role="tabpanel" aria-labelledby="{{ pct_id }}-t-i"{% unless pct_first == 'i' %} hidden{% endunless %}>
+        <p class="pct__label">Ingredients</p>
+        <p class="pct__ing">{{ pct_ing | escape }}</p>
+        {%- if pct_contains != blank or pct_may != blank or pct_adv != blank or pct_diet != blank -%}
+          <dl class="pct__facts">
+            {%- if pct_contains != blank -%}<div><dt>Contains</dt><dd>{{ pct_contains | escape }}</dd></div>{%- endif -%}
+            {%- if pct_may != blank -%}<div><dt>May contain</dt><dd>{{ pct_may | escape }}</dd></div>{%- endif -%}
+            {%- if pct_adv != blank -%}
+              <div><dt>Label advice</dt><dd>
+                {%- for a in pct_adv -%}{%- assign a_s = a | strip -%}{%- if a_s != blank -%}{{ a_s | escape }}{%- unless forloop.last %} {% endunless -%}{%- endif -%}{%- endfor -%}
+              </dd></div>
+            {%- endif -%}
+            {%- if pct_diet != blank -%}<div><dt>Dietary</dt><dd>{{ pct_diet | escape }}</dd></div>{%- endif -%}
+          </dl>
+        {%- endif -%}
+      </section>
+    {%- endif -%}
+
+    {%- if has_nut -%}
+      {%- assign pct_per100 = pct_nut.per_100_unit | default: '100g' -%}
+      <button type="button" class="pct__acc" aria-controls="{{ pct_id }}-p-n" aria-expanded="{% if pct_first == 'n' %}true{% else %}false{% endif %}">Nutrition</button>
+      <section class="pct__panel" id="{{ pct_id }}-p-n" role="tabpanel" aria-labelledby="{{ pct_id }}-t-n"{% unless pct_first == 'n' %} hidden{% endunless %}>
+        <table class="pct__table">
+          {%- if pct_nut.serving_size != blank or pct_nut.servings_per_pack != blank -%}
+            <caption>
+              {%- if pct_nut.servings_per_pack != blank -%}{{ pct_nut.servings_per_pack | escape }} servings per pack.{%- endif -%}
+              {%- if pct_nut.serving_size != blank %} Serving size {{ pct_nut.serving_size | escape }}.{%- endif -%}
+            </caption>
+          {%- endif -%}
+          <thead><tr><th scope="col">Average quantity</th><th scope="col">Per serving</th><th scope="col">Per {{ pct_per100 | escape }}</th></tr></thead>
+          <tbody>
+            {%- for r in pct_rows -%}
+              {%- assign r_name = r.name | strip -%}
+              {%- assign r_first = r_name | slice: 0, 1 -%}
+              {%- assign r_pre = r_name | downcase | slice: 0, 8 -%}
+              {%- assign r_sub = false -%}
+              {%- if r_first == '-' or r_pre == 'of which' -%}
+                {%- assign r_sub = true -%}
+                {%- if r_first == '-' -%}{%- assign r_name = r_name | remove_first: '-' | strip -%}{%- endif -%}
+              {%- endif -%}
+              <tr{% if r_sub %} class="is-sub"{% endif %}><td>{{ r_name | escape }}</td><td>{{ r.per_serving | default: '-' | escape }}</td><td>{{ r.per_100 | default: '-' | escape }}</td></tr>
+            {%- endfor -%}
+          </tbody>
+        </table>
+      </section>
+    {%- endif -%}
+
+    {%- if has_pack -%}
+      <button type="button" class="pct__acc" aria-controls="{{ pct_id }}-p-p" aria-expanded="{% if pct_first == 'p' %}true{% else %}false{% endif %}">Pack details</button>
+      <section class="pct__panel" id="{{ pct_id }}-p-p" role="tabpanel" aria-labelledby="{{ pct_id }}-t-p"{% unless pct_first == 'p' %} hidden{% endunless %}>
+        <dl class="pct__facts">
+          {%- if pct_unit != blank -%}<div><dt>Unit</dt><dd>{{ pct_unit | escape }}</dd></div>{%- endif -%}
+          {%- if pct_carton != blank -%}<div><dt>Carton quantity</dt><dd>{{ pct_carton | escape }}</dd></div>{%- endif -%}
+          {%- if product.vendor != blank -%}<div><dt>Brand</dt><dd>{{ product.vendor | escape }}</dd></div>{%- endif -%}
+          {%- if pct_sku != blank -%}<div><dt>Worthy SKU</dt><dd>{{ pct_sku | escape }}</dd></div>{%- endif -%}
+          {%- if pct_mfr != blank -%}<div><dt>Manufacturer code</dt><dd>{{ pct_mfr | escape }}</dd></div>{%- endif -%}
+        </dl>
+      </section>
+    {%- endif -%}
+  </div>
+
+  <script>
+    (function () {
+      var root = document.getElementById({{ pct_id | json }});
+      if (!root) return;
+      var tabs = [].slice.call(root.querySelectorAll('[role=tab]'));
+      var panels = [].slice.call(root.querySelectorAll('.pct__panel'));
+      var accs = [].slice.call(root.querySelectorAll('.pct__acc'));
+      function show(id) {
+        tabs.forEach(function (t) { t.setAttribute('aria-selected', t.getAttribute('aria-controls') === id ? 'true' : 'false'); });
+        panels.forEach(function (p) { p.hidden = p.id !== id; });
+        accs.forEach(function (a) { a.setAttribute('aria-expanded', a.getAttribute('aria-controls') === id ? 'true' : 'false'); });
+      }
+      tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.getAttribute('aria-controls')); }); });
+      accs.forEach(function (a) {
+        a.addEventListener('click', function () {
+          var id = a.getAttribute('aria-controls');
+          var p = document.getElementById(id);
+          var open = a.getAttribute('aria-expanded') === 'true';
+          a.setAttribute('aria-expanded', open ? 'false' : 'true');
+          p.hidden = open;
+        });
+      });
+    })();
+  </script>
+</div>

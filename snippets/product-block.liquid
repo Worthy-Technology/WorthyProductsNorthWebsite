@@ -197,7 +197,9 @@
   </div>
 
 {%- elsif block.type == 'description' -%}
-  {%- if product.description != blank -%}
+  {%- if product.metafields.custom.content_v1.value == true -%}
+    {%- render 'product-content-tabs', product: product -%}
+  {%- elsif product.description != blank -%}
     {% if block.settings.max_height > 0 %}
       {%- liquid
         # Try and reduce CLS
