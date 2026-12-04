@@ -105,6 +105,7 @@
     .pct__facts>div{display:grid;grid-template-columns:140px 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--pct-line);font-size:14px}
     .pct__facts dt{color:var(--pct-muted);margin:0}
     .pct__facts dd{margin:0}
+    .pct__note{font-size:13px;color:var(--pct-muted);margin:16px 0 0}
     .pct__table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
     .pct__table caption{text-align:left;font-size:13px;color:var(--pct-muted);padding-bottom:12px}
     .pct__table th{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--pct-muted);text-align:right;padding:0 0 10px;border-bottom:1px solid rgb(var(--color-foreground))}
@@ -204,6 +205,9 @@
           {%- if pct_sku != blank -%}<div><dt>Worthy SKU</dt><dd>{{ pct_sku | escape }}</dd></div>{%- endif -%}
           {%- if pct_mfr != blank -%}<div><dt>Manufacturer code</dt><dd>{{ pct_mfr | escape }}</dd></div>{%- endif -%}
         </dl>
+        {%- if product.metafields.custom.label_unpublished.value == true and has_ing == false -%}
+          <p class="pct__note">For ingredients and allergen information, please check the product label.</p>
+        {%- endif -%}
       </section>
     {%- endif -%}
   </div>
