@@ -47,6 +47,9 @@
       endif
     endfor
   endif
+  if pct_carton == '1' or pct_carton == '1.0' or pct_carton == '1.00'
+    assign pct_carton = ''
+  endif
   assign pct_sku = pct_variant.sku
   assign pct_mfr = product.metafields.custom.vendor_product_code.value | strip
 
