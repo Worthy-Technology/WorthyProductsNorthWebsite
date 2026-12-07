@@ -386,9 +386,11 @@
           {% comment %} End Vendor Product Code Metafield {% endcomment %}
 
           {% comment %} Start Pack Size Metafield {% endcomment %}
-          {% if card_product.metafields.custom.pack_size != blank %}
+          {%- comment -%} Odoo Pack Size is units per carton/shipper, not the pack the price buys: label it Carton, hide when 1 {%- endcomment -%}
+          {%- assign carton_qty = card_product.metafields.custom.pack_size.value | plus: 0 -%}
+          {% if carton_qty > 1 %}
             <div class="product-card__pack-size" style="font-size: 0.8em; color: #666; margin-top: 5px;">
-              <span>Pack of {{ card_product.metafields.custom.pack_size.value }}</span>
+              <span>Carton of {{ carton_qty }}</span>
             </div>
           {% endif %}
           {% comment %} End Pack Size Metafield {% endcomment %}
