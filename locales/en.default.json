@@ -171,8 +171,8 @@
       "inventory_out_of_stock_continue_selling": "Awaiting stock, shipping soon",
       "sku": "Worthy SKU:",
       "on_sale": "Sale",
-      "on_sale_percent": "Up to {{ discount }}% off",
-      "on_sale_value_html": "Up to {{ discount }} off",
+      "on_sale_percent": "{{ discount }}% off",
+      "on_sale_value_html": "{{ discount }} off",
       "product_variants": "Product variants",
       "media": {
         "gallery_viewer": "Gallery Viewer",

@@ -85,15 +85,31 @@
 
   {%- liquid
     assign largest_discount = 0
+    assign smallest_discount = 1000
     for variant in badge_product.variants
       if variant.price > 0 and variant.compare_at_price > variant.price
         assign div_discount = 1.0 | times: variant.price | divided_by: variant.compare_at_price
-        assign variant_discount = 1.0 | minus: div_discount | times: 100.0 | round
+        assign variant_discount = 1.0 | minus: div_discount | times: 100.0 | round: 1
         if variant_discount > largest_discount
           assign largest_discount = variant_discount
         endif
+        if variant_discount < smallest_discount
+          assign smallest_discount = variant_discount
+        endif
       endif
     endfor
+
+    comment
+      Exact discount, never "up to": one figure when every variant carries the same
+      discount, otherwise the real range (for example "10% to 15% off"). One decimal
+      at most, and a whole number prints without ".0".
+    endcomment
+    assign pct_high = largest_discount | round: 1 | append: '' | replace: '.0', ''
+    assign pct_low = smallest_discount | round: 1 | append: '' | replace: '.0', ''
+    assign pct_label = pct_high
+    if pct_low != pct_high
+      assign pct_label = pct_low | append: '% to ' | append: pct_high
+    endif
   -%}
 
   {%- if num_badges < max_badges and settings.badge_sale_show and largest_discount > 0 and is_clearance == false -%}
@@ -103,7 +119,7 @@
 
       {%- elsif settings.badge_sale_type == "percent" -%}
         {%- if largest_discount > 0 -%}
-          {{- 'products.product.on_sale_percent' | t: discount: largest_discount -}}
+          {{- 'products.product.on_sale_percent' | t: discount: pct_label -}}
         {%- else -%}
           {{- 'products.product.on_sale' | t -}}
         {%- endif -%}
