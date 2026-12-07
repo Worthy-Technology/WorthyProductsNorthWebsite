@@ -852,6 +852,9 @@ document.addEventListener('click', function (e) {
   product-card.card-wrapper quick-add-bulk .quantity .quantity__button svg { display: none; }
   product-card.card-wrapper quick-add-bulk .quantity .quantity__button-decrease { grid-column: 1; }
   product-card.card-wrapper quick-add-bulk .quantity .quantity__button-increase { grid-column: 3; background: rgb(var(--color-button)); color: rgb(var(--color-button-text)); border-radius: 0 0.4rem 0.4rem 0; }
+  /* The theme's hover/tap tint (pale grey) would hide the white +; phones keep :hover after a tap. Keep + solid in every state. */
+  html body product-card.card-wrapper quick-add-bulk .quantity .quantity__button-increase:is(:hover, :active, :focus, :focus-visible) { background-color: rgb(var(--color-button)) !important; color: rgb(var(--color-button-text)) !important; }
+  html body product-card.card-wrapper quick-add-bulk .quantity .quantity__button-increase:active { filter: brightness(0.88); }
   product-card.card-wrapper quick-add-bulk .quantity .quantity__button-decrease::after { content: "\2212"; font-size: 2rem; line-height: 1; }
   product-card.card-wrapper quick-add-bulk .quantity .quantity__button-increase::after { content: "+"; font-size: 2.2rem; line-height: 1; }
   /* "ex GST" after the card price only when the store's prices exclude tax (Shopify setting, not a guess) */
