@@ -66,11 +66,17 @@ window.calculateUnitPrices = function () {
     if (priceEl.dataset.packCount) {
        packQty = parseFloat(priceEl.dataset.packCount);
     }
-    // B. Otherwise from the product name
+    // B. The card's own Pack Size (Odoo metafield shown as "Pack of N")
+    else if (card.querySelector('.product-card__pack-size') && /(\d+)/.test(card.querySelector('.product-card__pack-size').textContent)) {
+      packQty = parseFloat(card.querySelector('.product-card__pack-size').textContent.match(/(\d+)/)[1]);
+    }
+    // C. Otherwise from the product name
     else {
       packQty = worthyPackQty(title);
     }
     if (!Number.isFinite(packQty) || packQty < 1) packQty = 1;
+    /* On cards a "unit price" equal to the pack price says nothing: show it only for packs. */
+    if (packQty <= 1 && !card.closest('.product__info-wrapper, .product__info-container') && card.querySelector('.card__heading')) return;
 
     /* --- BASE PRICE --- */
     // Uses the same priceEl defined above
