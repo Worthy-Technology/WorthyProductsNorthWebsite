@@ -1,5 +1,8 @@
 {% comment %} START Unit Price System 3.0 – compact pill, GST toggle {% endcomment %}
 <script>
+/* Rendered once per product section; run once per page (a second copy threw "grid already declared"). */
+if (!window.__wpUnitPriceInit) {
+window.__wpUnitPriceInit = true;
 window.upFreeze = false;
 
 
@@ -233,6 +236,7 @@ if (grid && window.MutationObserver) {
   });
 
   mo.observe(grid, { childList: true, subtree: true });
+}
 }
 </script>
 
