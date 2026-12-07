@@ -176,8 +176,12 @@
 
 {%- endcapture -%}
 
-{%- if product_badge != blank -%}
-  <div class="card__badge inline-flex gap-05 flex-wrap justify-{{ badge_alignment }}{% unless badge_position == "content" %} {{ badge_position }}{% endunless %}">
+{%- assign has_sale_badge = false -%}
+{%- if product_badge contains 'badge--sale' or product_badge contains 'badge--clearance' -%}
+  {%- assign has_sale_badge = true -%}
+{%- endif -%}
+{%- if product_badge != blank or has_sale_badge == false -%}
+  <div class="card__badge inline-flex gap-05 flex-wrap justify-{{ badge_alignment }}{% unless badge_position == "content" %} {{ badge_position }}{% endunless %}" data-miko-badge="{{ settings.badge_shape }}">
     {{- product_badge -}}
   </div>
 {%- endif -%}
@@ -190,3 +194,34 @@
     border: none !important;
   }
 {% endstylesheet %}
+
+{%- comment -%}
+  Miko B2B rewrites prices in the browser (span.miko-was / span.miko-now), so Liquid
+  cannot see the buyer's discount. This adds the exact "N% off" badge from those two
+  prices once Miko has run. Cards that already carry a sale or clearance badge are left alone.
+{%- endcomment -%}
+{% javascript %}
+  (function () {
+    function num(el) { return el ? parseFloat(el.textContent.replace(/[^0-9.]/g, '')) : NaN; }
+    function run(root) {
+      (root || document).querySelectorAll('[data-miko-badge]').forEach(function (box) {
+        if (box.querySelector('.badge--sale, .badge--clearance')) return;
+        var card = box.closest('.card') || box.parentElement;
+        if (!card) return;
+        var was = num(card.querySelector('.miko-was')), now = num(card.querySelector('.miko-now'));
+        if (!(was > 0 && now > 0 && was > now)) return;
+        var pct = Math.round((1 - now / was) * 1000) / 10;
+        var span = document.createElement('span');
+        span.className = 'badge badge--sale badge--bottom-left badge--' + box.getAttribute('data-miko-badge');
+        span.textContent = String(pct).replace(/\.0$/, '') + '% off';
+        box.appendChild(span);
+      });
+    }
+    var t;
+    function later() { clearTimeout(t); t = setTimeout(run, 150); }
+    document.addEventListener('DOMContentLoaded', function () {
+      run();
+      new MutationObserver(later).observe(document.body, { childList: true, subtree: true, characterData: true });
+    });
+  })();
+{% endjavascript %}
