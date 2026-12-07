@@ -27,7 +27,10 @@ window.calculateUnitPrices = function () {
     const title = titleEl.textContent.toLowerCase();
 
     // 3. FIND PRICE ELEMENT (Defined ONCE here)
+    /* The buyer's own Miko price wins: before 8 Dec the unit price used the list price,
+       so a Miko buyer saw $1.60 a unit while paying $1.44. */
     const priceEl =
+      card.querySelector('.miko-now') ||
       card.querySelector('.price-item--sale.price-item--last') ||
       card.querySelector('.price-item--regular.price-item--last') ||
       card.querySelector('.price-item--regular');
@@ -82,7 +85,7 @@ window.calculateUnitPrices = function () {
     let savePerUnitEx = null;
     let savePerUnitInc = null;
 
-    const compareEl = card.querySelector('s.price-item--regular, s.price-item--sale');
+    const compareEl = card.querySelector('.miko-was') || card.querySelector('s.price-item--regular, s.price-item--sale');
     if (compareEl) {
       const compareRaw = compareEl.textContent.replace(/[^0-9.,]/g, '').replace(/,/g, '');
       const comparePrice = parseFloat(compareRaw);
@@ -144,7 +147,10 @@ window.calculateUnitPrices = function () {
       </div>
       `;
 
-    priceEl.parentElement.appendChild(wrap);
+    /* After the whole price block, so it shows whichever price block (regular, sale, Miko) is visible. */
+    const priceBlock = priceEl.closest('.price');
+    if (priceBlock) priceBlock.insertAdjacentElement('afterend', wrap);
+    else priceEl.parentElement.appendChild(wrap);
   });
 };
 
@@ -212,6 +218,16 @@ document.addEventListener('change', function (evt) {
     }
   });
 });
+
+/* Miko writes the buyer's prices after load: recalculate when its prices appear. */
+if (window.MutationObserver) {
+  let upMikoT;
+  new MutationObserver(muts => {
+    if (window.upFreeze) return;
+    const hit = muts.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.classList.contains('miko-now') || (n.querySelector && n.querySelector('.miko-now')))));
+    if (hit) { clearTimeout(upMikoT); upMikoT = setTimeout(() => window.calculateUnitPrices(), 200); }
+  }).observe(document.documentElement, { childList: true, subtree: true });
+}
 
 /* AFTER SCROLL OR AJAX — OBSERVE DOM */
 const grid = document.querySelector('#product-grid');
