@@ -855,7 +855,7 @@ document.addEventListener('click', function (e) {
   product-card.card-wrapper quick-add-bulk .quantity .quantity__button-increase::after { content: "+"; font-size: 2.2rem; line-height: 1; }
   /* "ex GST" after the card price only when the store's prices exclude tax (Shopify setting, not a guess) */
   {%- unless cart.taxes_included %}
-  product-card.card-wrapper .card__information .price .price__sale .price-item--sale::after,
+  product-card.card-wrapper .card__information .price .price__sale .price-item--sale:not(:has(.miko-now))::after,
   product-card.card-wrapper .card__information .price .miko-now::after,
   product-card.card-wrapper .card__information .price .price__regular > .price-item--regular:not(:has(.miko-now))::after { content: "ex GST"; margin-left: 0.5rem; font-size: 1.3rem; font-weight: 600; letter-spacing: 0; color: rgba(var(--color-foreground), 0.8); }
   product-card.card-wrapper .card__information .price .price__container { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.6rem; }
