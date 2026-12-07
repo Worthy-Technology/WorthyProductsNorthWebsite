@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "breadcrumbs": {
@@ -18,7 +27,7 @@
         "full_width": false,
         "results_per_page": 16,
         "columns_desktop": "4",
-        "columns_mobile": "2",
+        "columns_mobile": "1",
         "filter_type": "vertical",
         "enable_filtering": true,
         "enable_sorting": true,

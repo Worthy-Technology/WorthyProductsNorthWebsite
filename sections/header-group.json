@@ -78,7 +78,7 @@
     "header": {
       "type": "header",
       "settings": {
-        "sticky_header_type": "always",
+        "sticky_header_type": "on-scroll-up",
         "drawer_on_desktop": "off",
         "logo_position": "top-left",
         "center_menu_links": true,
