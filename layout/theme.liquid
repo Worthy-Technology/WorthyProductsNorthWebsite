@@ -762,6 +762,11 @@ document.addEventListener('click', function (e) {
     content-visibility: auto;
     contain-intrinsic-size: auto 520px;
   }
+  /* Carousels hold at most a couple of dozen cards: render them normally. A placeholder
+     height on off-screen slides stretched every slide to 500px. */
+  .product-grid.slider > .grid__item {
+    content-visibility: visible;
+  }
   /* Phone: every product card (collections, search, deals, clearance, homepage and
      product-page carousels) is one compact row: image left, details right, order
      controls full width underneath. */
