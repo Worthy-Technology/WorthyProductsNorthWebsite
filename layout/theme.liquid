@@ -758,7 +758,7 @@ document.addEventListener('click', function (e) {
 {%- endif -%}
 <style>
   /* Speed: cards far below the screen are not painted until the buyer scrolls near them. */
-  #product-grid > li, .product-grid > li {
+  #product-grid > li, .product-grid:not(.slider) > li {
     content-visibility: auto;
     contain-intrinsic-size: auto 520px;
   }
@@ -769,7 +769,8 @@ document.addEventListener('click', function (e) {
     product-card.card-wrapper > .product-card.card {
       display: grid;
       grid-template-columns: 100px minmax(0, 1fr);
-      grid-template-rows: auto 1fr auto;
+      grid-template-rows: auto auto auto;
+      align-content: start;
       column-gap: 1.2rem;
       align-items: start;
       padding: 1.2rem;
@@ -787,6 +788,7 @@ document.addEventListener('click', function (e) {
     }
     product-card.card-wrapper > .product-card.card .card__information {
       grid-column: 2;
+      grid-row: 1;
       padding: 0;
       text-align: left;
     }
@@ -799,11 +801,14 @@ document.addEventListener('click', function (e) {
     }
     product-card.card-wrapper > .product-card.card .flash-sale {
       grid-column: 2;
+      grid-row: 2;
       padding: 0;
       margin-top: 0.6rem;
     }
     product-card.card-wrapper > .product-card.card .quick-add {
       grid-column: 1 / -1;
+      grid-row: 3;
+      align-self: start;
       margin-top: 1rem;
       width: 100%;
     }
@@ -829,7 +834,7 @@ document.addEventListener('click', function (e) {
       width: calc(100% - 5.6rem) !important;
       max-width: none;
     }
-    #product-grid > li, .product-grid > li {
+    #product-grid > li, .product-grid:not(.slider) > li {
       contain-intrinsic-size: auto 300px;
     }
   }
