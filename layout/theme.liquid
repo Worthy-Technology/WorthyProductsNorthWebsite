@@ -845,9 +845,10 @@ document.addEventListener('click', function (e) {
   product-card.card-wrapper quick-add-bulk .quantity > .quantity__input,
   product-card.card-wrapper quick-add-bulk .quantity > .quantity__button { height: auto !important; min-height: 0; align-self: stretch; }
   /* The theme's ::before is the button's tap area; the - and + glyphs use ::after */
+  html body product-card.card-wrapper quick-add-bulk .quantity .quantity__button::before { inset: 0 !important; width: 100% !important; height: 100% !important; transform: none !important; left: 0 !important; top: 0 !important; }
   product-card.card-wrapper quick-add-bulk .quantity .quantity__button::after { position: static; transform: none; display: block; }
   product-card.card-wrapper quick-add-bulk .quantity .quantity__input { grid-column: 2; grid-row: 1; text-align: center; width: 100%; padding: 0; font-weight: 600; font-size: 1.5rem; }
-  product-card.card-wrapper quick-add-bulk .quantity .quantity__button { position: static !important; transform: none !important; width: 100% !important; height: 100% !important; grid-row: 1; display: flex; align-items: center; justify-content: center; }
+  html body product-card.card-wrapper quick-add-bulk .quantity .quantity__button { position: relative !important; overflow: hidden; transform: none !important; width: 100% !important; height: 100% !important; grid-row: 1; display: flex; align-items: center; justify-content: center; }
   product-card.card-wrapper quick-add-bulk .quantity .quantity__button svg { display: none; }
   product-card.card-wrapper quick-add-bulk .quantity .quantity__button-decrease { grid-column: 1; }
   product-card.card-wrapper quick-add-bulk .quantity .quantity__button-increase { grid-column: 3; background: rgb(var(--color-button)); color: rgb(var(--color-button-text)); border-radius: 0 0.4rem 0.4rem 0; }
