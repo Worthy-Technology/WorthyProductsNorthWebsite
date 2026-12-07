@@ -858,6 +858,32 @@ document.addEventListener('click', function (e) {
   product-card.card-wrapper .card__information .price .price__container::after { content: "ex GST"; font-size: 1.15rem; font-weight: 500; color: rgba(var(--color-foreground), 0.6); align-self: baseline; }
   product-card.card-wrapper .card__information .price .price__container { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.6rem; }
   {%- endunless %}
+  /* Readability (8 Dec): bigger type and full-strength colours; nothing on the card is faded. */
+  product-card.card-wrapper .card__information .product-vendor { font-size: 1.3rem !important; font-weight: 600; color: rgba(var(--color-foreground), 0.8); opacity: 1; }
+  product-card.card-wrapper .card__heading, product-card.card-wrapper .card__heading a { font-size: 1.75rem !important; font-weight: 700; line-height: 1.3; color: rgb(var(--color-foreground)); }
+  product-card.card-wrapper .card-sku,
+  product-card.card-wrapper .product-card__sku,
+  product-card.card-wrapper .product-card__vendor-code,
+  product-card.card-wrapper .product-card__pack-size { font-size: 1.35rem !important; color: rgba(var(--color-foreground), 0.8) !important; }
+  product-card.card-wrapper .card__information .product__inventory { font-size: 1.35rem; font-weight: 600; }
+  product-card.card-wrapper .card__information .price .price-item--sale,
+  product-card.card-wrapper .card__information .price .miko-now,
+  product-card.card-wrapper .card__information .price .price__regular .price-item--regular:not(:has(.miko-was)) { font-size: 2.2rem !important; font-weight: 800; letter-spacing: -0.01em; }
+  product-card.card-wrapper .card__information .price .miko-was,
+  product-card.card-wrapper .card__information .price s.price-item--regular { font-size: 1.45rem !important; opacity: 1 !important; color: rgba(var(--color-foreground), 0.65) !important; font-weight: 500; }
+  product-card.card-wrapper .card__information .price__sale > span:not(.price-item):not(.visually-hidden) { opacity: 1; }
+  product-card.card-wrapper .card__information .price .price__container::after { font-size: 1.35rem !important; font-weight: 600 !important; color: rgba(var(--color-foreground), 0.8) !important; }
+  product-card.card-wrapper .unit-price-js.up-grid .up-row--main { font-size: 1.4rem !important; color: rgba(var(--color-foreground), 0.85) !important; }
+  product-card.card-wrapper .variant-pill-label { font-size: 1.45rem; font-weight: 600; }
+  product-card.card-wrapper .variant-pill { border-color: rgba(var(--color-foreground), 0.45) !important; color: rgb(var(--color-foreground)); }
+  product-card.card-wrapper .card__actions > .quantity,
+  product-card.card-wrapper quick-add-bulk .quantity { --inputs-border-opacity: 0.55; border-color: rgba(var(--color-foreground), 0.55); }
+  product-card.card-wrapper .card__actions > .quantity .quantity__input,
+  product-card.card-wrapper quick-add-bulk .quantity .quantity__input { font-size: 1.7rem !important; font-weight: 700; color: rgb(var(--color-foreground)); }
+  product-card.card-wrapper .card__actions > .quantity .quantity__button { color: rgb(var(--color-foreground)); }
+  product-card.card-wrapper .card__actions > .product-form__submit { font-size: 1.5rem !important; font-weight: 700; letter-spacing: 0.02em !important; min-height: 4.8rem; }
+  product-card.card-wrapper .card__actions > .quantity { min-height: 4.8rem; }
+  product-card.card-wrapper .quick-add .product-form__submit[disabled] { font-size: 1.45rem; font-weight: 700; opacity: 1; color: rgba(var(--color-foreground), 0.7); border-color: rgba(var(--color-foreground), 0.35); background: rgba(var(--color-foreground), 0.05); }
   /* Phone: every product card (collections, search, deals, clearance, homepage and
      product-page carousels) is the theme's own card, one per row, with a shorter
      image so more products fit on screen. Same card as desktop (left-aligned, 8 Dec). */
