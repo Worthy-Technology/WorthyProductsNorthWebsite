@@ -825,6 +825,13 @@ document.addEventListener('click', function (e) {
   /* Order area pinned to the bottom */
   product-card.card-wrapper .card__content > .quick-add { margin-top: auto !important; padding-top: 0.8rem; }
   product-card.card-wrapper .variant-pills-wrapper { justify-content: flex-start; }
+  /* Pack pills and the order row use the card's full width; sold-out "Back soon" matches */
+  product-card.card-wrapper .quick-add product-form,
+  product-card.card-wrapper .quick-add form.product-form { display: block; width: 100%; }
+  product-card.card-wrapper .variant-pills-wrapper { display: flex; gap: 0.8rem; width: 100%; margin-bottom: 0.8rem; }
+  product-card.card-wrapper .variant-pills-wrapper > .variant-pill { flex: 1 1 0; min-width: 0; margin: 0; }
+  product-card.card-wrapper .card__actions { width: 100%; }
+  product-card.card-wrapper .quick-add .product-form__submit[disabled] { width: 100%; min-height: 4.4rem; margin: 0; }
   product-card.card-wrapper .card__actions { display: flex !important; flex-direction: row !important; align-items: stretch; gap: 0.8rem; }
   product-card.card-wrapper .card__actions > .quantity { flex: 0 0 auto; width: 10.4rem; min-height: 4.4rem; margin: 0; }
   /* The theme's secondary button swaps its colours: the fill is its text colour */
