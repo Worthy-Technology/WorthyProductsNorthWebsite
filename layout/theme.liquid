@@ -761,12 +761,15 @@ document.addEventListener('click', function (e) {
   @media screen and (max-width: 749.98px) {
     .facets-wrapper:not(.facets-wrapper--no-filters) {
       position: sticky;
-      top: var(--header-height-live, 0px);
+      top: var(--header-height, 0px);
       z-index: 3;
       padding: 0.8rem 0;
       background: rgb(var(--color-background, 255, 255, 255));
       box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
       transition: top 0.15s ease-out;
+    }
+    body:has(.shopify-section-header-hidden) .facets-wrapper:not(.facets-wrapper--no-filters) {
+      top: 0;
     }
   }
 </style>
