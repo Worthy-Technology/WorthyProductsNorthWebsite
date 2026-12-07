@@ -1,6 +1,9 @@
 {% comment %} START Unit Price System 3.0 – compact pill, GST toggle {% endcomment %}
 <script>
 /* Rendered once per product section; run once per page (a second copy threw "grid already declared"). */
+{%- if product and product.metafields.custom.pack_size != blank -%}
+window.__wpProductPack = {{ product.metafields.custom.pack_size.value | json }};
+{%- endif -%}
 if (!window.__wpUnitPriceInit) {
 window.__wpUnitPriceInit = true;
 window.upFreeze = false;
@@ -70,13 +73,18 @@ window.calculateUnitPrices = function () {
     else if (card.querySelector('.product-card__pack-size') && /(\d+)/.test(card.querySelector('.product-card__pack-size').textContent)) {
       packQty = parseFloat(card.querySelector('.product-card__pack-size').textContent.match(/(\d+)/)[1]);
     }
-    // C. Otherwise from the product name
+    // C. On the product page, the product's Pack Size (Odoo)
+    else if (card.matches('.product__info-wrapper, .product__info-container') && window.__wpProductPack && /(\d+)/.test(String(window.__wpProductPack))) {
+      packQty = parseFloat(String(window.__wpProductPack).match(/(\d+)/)[1]);
+    }
+    // D. Otherwise from the product name
     else {
       packQty = worthyPackQty(title);
     }
     if (!Number.isFinite(packQty) || packQty < 1) packQty = 1;
-    /* On cards a "unit price" equal to the pack price says nothing: show it only for packs. */
-    if (packQty <= 1 && !card.closest('.product__info-wrapper, .product__info-container') && card.querySelector('.card__heading')) return;
+    /* A "unit price" equal to the pack price says nothing (and was wrong for packs the name
+       does not spell out, e.g. "BUTANE GAS X28"): show it only when the pack count is known. */
+    if (packQty <= 1) return;
 
     /* --- BASE PRICE --- */
     // Uses the same priceEl defined above
