@@ -768,79 +768,30 @@ document.addEventListener('click', function (e) {
     content-visibility: visible;
   }
   /* Phone: every product card (collections, search, deals, clearance, homepage and
-     product-page carousels) is one compact row: image left, details right, order
-     controls full width underneath. */
+     product-page carousels) is the theme's own card, one per row, with a shorter
+     image so more products fit on screen. Same look as desktop. */
   @media screen and (max-width: 749.98px) {
-    product-card.card-wrapper > .product-card.card {
-      display: grid;
-      grid-template-columns: 100px minmax(0, 1fr);
-      grid-template-rows: auto auto auto;
-      align-content: start;
-      column-gap: 1.2rem;
-      align-items: start;
-      padding: 1.2rem;
-      text-align: left;
-    }
     product-card.card-wrapper > .product-card.card > .card__inner {
-      grid-column: 1;
-      grid-row: 1 / span 2;
-      width: 100px;
-      max-width: 100px;
-      align-self: start;
+      --ratio-percent-xs: 52%;
     }
-    product-card.card-wrapper > .product-card.card > .card__content:not(.card__content--badge) {
-      display: contents;
+    product-card.card-wrapper > .product-card.card .card__media img {
+      object-fit: contain;
     }
-    product-card.card-wrapper > .product-card.card .card__information {
-      grid-column: 2;
-      grid-row: 1;
-      padding: 0;
-      text-align: left;
+    product-card.card-wrapper > .product-card.card .price {
+      flex-wrap: wrap;
+      justify-content: center;
+      column-gap: 0.6rem;
     }
-    product-card.card-wrapper > .product-card.card .card__information > *,
-    product-card.card-wrapper > .product-card.card .card-information > * {
-      margin-left: 0;
-      margin-right: 0;
-      justify-content: flex-start;
-      text-align: left;
+    product-card.card-wrapper > .product-card.card .price * {
+      white-space: nowrap;
     }
-    product-card.card-wrapper > .product-card.card .flash-sale {
-      grid-column: 2;
-      grid-row: 2;
-      padding: 0;
-      margin-top: 0.6rem;
-    }
-    product-card.card-wrapper > .product-card.card .quick-add {
-      grid-column: 1 / -1;
-      grid-row: 3;
-      align-self: start;
-      margin-top: 1rem;
-      width: 100%;
-    }
-    product-card.card-wrapper > .product-card.card .variant-pills-wrapper {
-      justify-content: flex-start;
-    }
-    product-card.card-wrapper > .product-card.card .variant-pills-wrapper .variant-pill {
-      flex: 1 1 0;
-    }
-    product-card.card-wrapper > .product-card.card .wishlist-button-container {
-      top: auto;
-      bottom: 4px;
-      right: 4px;
-      transform: scale(0.85);
-      transform-origin: bottom right;
-    }
-    product-card.card-wrapper > .product-card.card .card__badge {
-      transform: scale(0.85);
-      transform-origin: top left;
-    }
-    /* Carousels: one wide slide with a small peek of the next, so the row card has room. */
+    /* Carousels: one wide slide with a small peek of the next. */
     .slider.grid--1-col-tablet-down > .grid__item {
       width: calc(100% - 5.6rem) !important;
       max-width: none;
     }
     #product-grid > li, .product-grid:not(.slider) > li {
-      contain-intrinsic-size: auto 300px;
+      contain-intrinsic-size: auto 560px;
     }
   }
   /* Phone: filters stay in view; the header slides away on scroll down and returns on scroll up. */
