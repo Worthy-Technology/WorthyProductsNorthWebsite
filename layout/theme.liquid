@@ -908,6 +908,8 @@ document.addEventListener('click', function (e) {
     product-card.card-wrapper > .product-card.card .price * {
       white-space: nowrap;
     }
+    /* Wider cards on phones: a roomier quantity box */
+    product-card.card-wrapper .card__actions > .quantity { flex: 0 0 12rem !important; width: 12rem !important; }
     /* Carousels: one wide slide with a small peek of the next. */
     .slider.grid--1-col-tablet-down > .grid__item {
       width: calc(100% - 5.6rem) !important;
