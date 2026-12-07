@@ -762,6 +762,65 @@ document.addEventListener('click', function (e) {
     content-visibility: auto;
     contain-intrinsic-size: auto 520px;
   }
+  /* Phone: every product card (collections, search, deals, clearance, homepage and
+     product-page carousels) is one compact row: image left, details right, order
+     controls full width underneath. */
+  @media screen and (max-width: 749.98px) {
+    product-card.card-wrapper > .product-card.card {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr);
+      grid-template-rows: auto 1fr auto;
+      column-gap: 1.2rem;
+      align-items: start;
+      padding: 1.2rem;
+      text-align: left;
+    }
+    product-card.card-wrapper > .product-card.card > .card__inner {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      width: 112px;
+      max-width: 112px;
+      align-self: start;
+    }
+    product-card.card-wrapper > .product-card.card > .card__content:not(.card__content--badge) {
+      display: contents;
+    }
+    product-card.card-wrapper > .product-card.card .card__information {
+      grid-column: 2;
+      padding: 0;
+      text-align: left;
+    }
+    product-card.card-wrapper > .product-card.card .card__information > *,
+    product-card.card-wrapper > .product-card.card .card-information > * {
+      margin-left: 0;
+      margin-right: 0;
+      justify-content: flex-start;
+      text-align: left;
+    }
+    product-card.card-wrapper > .product-card.card .flash-sale {
+      grid-column: 2;
+      padding: 0;
+      margin-top: 0.6rem;
+    }
+    product-card.card-wrapper > .product-card.card .quick-add {
+      grid-column: 1 / -1;
+      margin-top: 1rem;
+      width: 100%;
+    }
+    product-card.card-wrapper > .product-card.card .variant-pills-wrapper {
+      justify-content: flex-start;
+    }
+    product-card.card-wrapper > .product-card.card .variant-pills-wrapper .variant-pill {
+      flex: 1 1 0;
+    }
+    product-card.card-wrapper > .product-card.card .card__badge {
+      transform: scale(0.85);
+      transform-origin: top left;
+    }
+    #product-grid > li, .product-grid > li {
+      contain-intrinsic-size: auto 300px;
+    }
+  }
   /* Phone: filters stay in view; the header slides away on scroll down and returns on scroll up. */
   @media screen and (max-width: 749.98px) {
     .facets-wrapper:not(.facets-wrapper--no-filters) {
