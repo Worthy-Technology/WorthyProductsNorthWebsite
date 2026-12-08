@@ -1407,6 +1407,13 @@ document.addEventListener('click', function (e) {
       product-card .card__actions .quantity__button { background: none; border: none; cursor: pointer; height: 100%; display: flex; align-items: center; justify-content: center; }
       product-card .card__actions .quantity__button svg { width: 1.2rem; height: 1.2rem; }
       product-card .card__actions > .product-form__submit { max-height: 4.8rem; }
+      html body product-card.card-wrapper .card__actions > .quantity { flex: 0 0 10.4rem !important; width: 10.4rem !important; min-width: 0 !important; }
+      html body product-card.card-wrapper .card__actions > .quantity .quantity__button { flex: 0 0 3rem !important; width: 3rem !important; min-width: 0 !important; }
+      html body product-card.card-wrapper .card__actions > .quantity .quantity__input { flex: 1 1 0 !important; width: 0 !important; min-width: 0 !important; }
+      @media screen and (max-width: 749.98px) {
+        html body product-card.card-wrapper .card__actions > .quantity { flex: 0 0 12rem !important; width: 12rem !important; }
+        html body product-card.card-wrapper .card__actions > .quantity .quantity__button { flex-basis: 4rem !important; width: 4rem !important; }
+      }
       product-card .in-cart-badge::before { content: "\2713"; font-weight: 700; margin-right: 6px; }
     </style>
     <script>
