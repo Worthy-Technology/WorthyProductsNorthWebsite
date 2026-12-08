@@ -1359,5 +1359,42 @@ document.addEventListener('click', function (e) {
 {% comment %} END B2B Wholesale Hub checkout guard - Pratham {% endcomment %}
 {% comment %} <script src="{{ 'cart-checkout-reorder.js' | asset_url }}" defer></script> {% endcomment %}
 {%- render 'worthy-holiday-popup' -%}
+    <style>
+      .wt-fab-hidden { opacity: 0 !important; pointer-events: none !important; transition: opacity .15s ease !important; }
+    </style>
+    <script>
+      /* Floating buttons never cover the shop buttons (8 Dec 2026). When the PushOwl bell or the scroll-to-top
+         button sits over a quantity box or Add to cart, it fades out and cannot be tapped; it comes back once
+         the spot is clear (checked on scroll and every 0.3 s, so images loading in are covered too).
+         An open PushOwl prompt (wider than the bell) is left alone. */
+      (function () {
+        var SHOP = '.quantity, quick-add-bulk, .card__actions, .product-form__buttons, .product-form__submit, .quantity__button, button[name="add"]';
+        function covers(el) {
+          var r = el.getBoundingClientRect();
+          if (!r.width || r.width > 90) return false;
+          var pts = [[r.left + r.width / 2, r.top + r.height / 2], [r.left + 4, r.top + 4], [r.right - 4, r.top + 4], [r.left + 4, r.bottom - 4], [r.right - 4, r.bottom - 4]];
+          for (var i = 0; i < pts.length; i++) {
+            var hits = document.elementsFromPoint(pts[i][0], pts[i][1]);
+            for (var j = 0; j < hits.length; j++) {
+              var n = hits[j];
+              if (n === el || el.contains(n)) continue;
+              if (n.closest && n.closest(SHOP)) return true;
+            }
+          }
+          return false;
+        }
+        function check() {
+          document.querySelectorAll('.pushowl-simple-toast, scroll-to-top-button').forEach(function (el) {
+            el.classList.remove('wt-fab-hidden');
+            if (covers(el)) el.classList.add('wt-fab-hidden');
+          });
+        }
+        var queued = false;
+        function soon() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; check(); }); }
+        window.addEventListener('scroll', soon, { passive: true });
+        window.addEventListener('resize', soon);
+        setInterval(function () { if (!document.hidden) check(); }, 300);
+      })();
+    </script>
   </body>
 </html>
