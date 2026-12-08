@@ -1385,15 +1385,15 @@ document.addEventListener('click', function (e) {
         }
         function check() {
           document.querySelectorAll('.pushowl-simple-toast, .pushowl-bell-button, scroll-to-top-button').forEach(function (el) {
-            el.classList.remove('wt-fab-hidden');
-            if (covers(el)) el.classList.add('wt-fab-hidden');
+            var c = covers(el);
+            if (el.classList.contains('wt-fab-hidden') !== c) el.classList.toggle('wt-fab-hidden', c);
           });
         }
         var queued = false;
         function soon() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; check(); }); }
         window.addEventListener('scroll', soon, { passive: true });
         window.addEventListener('resize', soon);
-        setInterval(function () { if (!document.hidden) check(); }, 300);
+        setInterval(function () { if (!document.hidden) check(); }, 700);
       })();
     </script>
     <style>
@@ -1461,53 +1461,61 @@ document.addEventListener('click', function (e) {
          in a row with a note get the same space under their buttons, so every Add to cart in the row lines up.
          One card per row (phones): nothing is added. */
       (function () {
-        function noteOf(card) {
-          var n = card.querySelector('.in-cart-badge');
-          return n && !n.hidden && n.getBoundingClientRect().height ? n : null;
-        }
+        /* Fast version (8 Dec 2026): reads every size first, then writes, so the page is measured once, not once
+           per card. Does nothing when no note is showing, and only wakes up when cards or notes change (not on
+           every price update). */
         function lastButtons(card) {
           var a = card.querySelector('.card__actions');
           if (a) return a;
           var bs = card.querySelectorAll('.card__content > .quick-add button');
-          for (var i = bs.length - 1; i >= 0; i--) if (bs[i].getBoundingClientRect().height) return bs[i];
+          for (var i = bs.length - 1; i >= 0; i--) if (bs[i].offsetHeight) return bs[i];
           return null;
         }
         function align() {
-          var rows = {};
+          document.querySelectorAll('[data-wt-gap]').forEach(function (x) { x.style.marginBottom = ''; x.removeAttribute('data-wt-gap'); });
+          var shown = [];
+          document.querySelectorAll('product-card .in-cart-badge:not([hidden])').forEach(function (n) { if (n.offsetHeight) shown.push(n); });
+          if (!shown.length) return;
+          var rows = {}, sy = window.scrollY;
           document.querySelectorAll('product-card').forEach(function (card) {
-            card.querySelectorAll('[data-wt-gap]').forEach(function (x) { x.style.marginBottom = ''; x.removeAttribute('data-wt-gap'); });
-            if (!lastButtons(card)) return;
+            var b = lastButtons(card);
+            if (!b) return;
             var r = card.getBoundingClientRect();
             if (!r.width) return;
-            var key = Math.round(r.top + window.scrollY);
-            (rows[key] = rows[key] || []).push(card);
+            var key = Math.round(r.top + sy);
+            var n = card.querySelector('.in-cart-badge');
+            var hasNote = shown.indexOf(n) !== -1;
+            var a = card.querySelector('.card__actions');
+            (rows[key] = rows[key] || []).push({ b: b, hasNote: hasNote, need: hasNote && a ? n.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom : 0 });
           });
+          var writes = [];
           Object.keys(rows).forEach(function (k) {
             var list = rows[k];
             if (list.length < 2) return;
             var need = 0;
-            list.forEach(function (card) {
-              var n = noteOf(card), a = card.querySelector('.card__actions');
-              if (n && a) need = Math.max(need, n.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom);
-            });
+            list.forEach(function (c) { if (c.need > need) need = c.need; });
             if (!need) return;
-            list.forEach(function (card) {
-              if (noteOf(card)) return;
-              var el = lastButtons(card);
-              el.style.marginBottom = Math.round(need) + 'px';
-              el.setAttribute('data-wt-gap', '');
-            });
+            list.forEach(function (c) { if (!c.hasNote) writes.push([c.b, Math.round(need) + 'px']); });
           });
+          writes.forEach(function (w) { w[0].style.marginBottom = w[1]; w[0].setAttribute('data-wt-gap', ''); });
         }
         var t;
         function soon() { clearTimeout(t); t = setTimeout(align, 120); }
+        function touchesCards(nodes) {
+          for (var j = 0; j < nodes.length; j++) {
+            var x = nodes[j];
+            if (x.nodeType === 1 && (x.tagName === 'PRODUCT-CARD' || (x.querySelector && x.querySelector('product-card')))) return true;
+          }
+          return false;
+        }
         document.addEventListener('DOMContentLoaded', soon);
         window.addEventListener('load', soon);
         window.addEventListener('resize', soon);
         new MutationObserver(function (list) {
           for (var i = 0; i < list.length; i++) {
-            var m = list[i];
-            if (m.type === 'childList' || (m.target.classList && m.target.classList.contains('in-cart-badge'))) { soon(); return; }
+            var m = list[i], tg = m.target;
+            if (tg.nodeType === 1 && tg.closest && tg.closest('.in-cart-badge')) { soon(); return; }
+            if (m.type === 'childList' && (touchesCards(m.addedNodes) || touchesCards(m.removedNodes))) { soon(); return; }
           }
         }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
       })();
