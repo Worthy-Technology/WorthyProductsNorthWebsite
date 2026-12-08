@@ -1438,7 +1438,18 @@ document.addEventListener('click', function (e) {
         document.addEventListener('DOMContentLoaded', function () {
           if (!document.querySelector('product-card .in-cart-badge')) return;
           refresh();
-          if (typeof subscribe === 'function' && window.PUB_SUB_EVENTS) subscribe(PUB_SUB_EVENTS.cartUpdate, refresh);
+          if (typeof subscribe === 'function' && typeof PUB_SUB_EVENTS !== 'undefined') subscribe(PUB_SUB_EVENTS.cartUpdate, function () { setTimeout(refresh, 50); });
+          /* Backup: any add / change / update / clear request to the cart refreshes the note */
+          if (window.fetch && !window.__wtCartFetchHook) {
+            window.__wtCartFetchHook = true;
+            var origFetch = window.fetch;
+            window.fetch = function (input) {
+              var url = typeof input === 'string' ? input : (input && input.url) || '';
+              var p = origFetch.apply(this, arguments);
+              if (/\/cart\/(add|change|update|clear)/.test(url)) p.then(function () { setTimeout(refresh, 50); }, function () {});
+              return p;
+            };
+          }
           var t;
           new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { if (last) render(last); }, 150); })
             .observe(document.body, { childList: true, subtree: true });
