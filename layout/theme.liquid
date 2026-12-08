@@ -1396,5 +1396,96 @@ document.addEventListener('click', function (e) {
         setInterval(function () { if (!document.hidden) check(); }, 300);
       })();
     </script>
+    <style>
+      /* Card order block, same as Dutch Rusk (8 Dec 2026) */
+      product-card .in-cart-badge { display: flex; align-items: flex-start; background: #f0f9ee; border: 1px solid #e0f2d8; padding: 4px 10px; margin-top: 0.8rem; font-size: 1.3rem; color: #55af10; font-weight: 500; line-height: 1.4; }
+      product-card .in-cart-badge[hidden] { display: none !important; }
+      product-card .in-cart-badge::before { content: "\2713"; font-weight: 700; margin-right: 6px; }
+    </style>
+    <script>
+      /* "You have N in cart" under each card's Add to cart, from the live cart; refreshed after every cart change. */
+      (function () {
+        var last = null;
+        function render(cart) {
+          var q = {};
+          cart.items.forEach(function (i) { q[i.variant_id] = (q[i.variant_id] || 0) + i.quantity; });
+          document.querySelectorAll('product-card .in-cart-badge[data-variant-id]').forEach(function (b) {
+            var n = q[b.getAttribute('data-variant-id')] || 0;
+            var box = b.querySelector('.in-cart-variants');
+            var text = n > 0 ? 'You have ' + n + ' in cart' : '';
+            if (box.textContent !== text) box.textContent = text;
+            var hide = n === 0;
+            if (b.hidden !== hide) { b.hidden = hide; b.setAttribute('aria-hidden', hide ? 'true' : 'false'); }
+          });
+        }
+        function refresh() {
+          fetch('/cart.js', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (c) { last = c; render(c); }).catch(function () {});
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+          if (!document.querySelector('product-card .in-cart-badge')) return;
+          refresh();
+          if (typeof subscribe === 'function' && window.PUB_SUB_EVENTS) subscribe(PUB_SUB_EVENTS.cartUpdate, refresh);
+          var t;
+          new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { if (last) render(last); }, 150); })
+            .observe(document.body, { childList: true, subtree: true });
+        });
+      })();
+    </script>
+    <script>
+      /* In-cart note sits below Add to cart (8 Dec 2026). On grids with several cards per row, the other cards
+         in a row with a note get the same space under their buttons, so every Add to cart in the row lines up.
+         One card per row (phones): nothing is added. */
+      (function () {
+        function noteOf(card) {
+          var n = card.querySelector('.in-cart-badge');
+          return n && !n.hidden && n.getBoundingClientRect().height ? n : null;
+        }
+        function lastButtons(card) {
+          var a = card.querySelector('.card__actions');
+          if (a) return a;
+          var bs = card.querySelectorAll('.card__content > .quick-add button');
+          for (var i = bs.length - 1; i >= 0; i--) if (bs[i].getBoundingClientRect().height) return bs[i];
+          return null;
+        }
+        function align() {
+          var rows = {};
+          document.querySelectorAll('product-card').forEach(function (card) {
+            card.querySelectorAll('[data-wt-gap]').forEach(function (x) { x.style.marginBottom = ''; x.removeAttribute('data-wt-gap'); });
+            if (!lastButtons(card)) return;
+            var r = card.getBoundingClientRect();
+            if (!r.width) return;
+            var key = Math.round(r.top + window.scrollY);
+            (rows[key] = rows[key] || []).push(card);
+          });
+          Object.keys(rows).forEach(function (k) {
+            var list = rows[k];
+            if (list.length < 2) return;
+            var need = 0;
+            list.forEach(function (card) {
+              var n = noteOf(card), a = card.querySelector('.card__actions');
+              if (n && a) need = Math.max(need, n.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom);
+            });
+            if (!need) return;
+            list.forEach(function (card) {
+              if (noteOf(card)) return;
+              var el = lastButtons(card);
+              el.style.marginBottom = Math.round(need) + 'px';
+              el.setAttribute('data-wt-gap', '');
+            });
+          });
+        }
+        var t;
+        function soon() { clearTimeout(t); t = setTimeout(align, 120); }
+        document.addEventListener('DOMContentLoaded', soon);
+        window.addEventListener('load', soon);
+        window.addEventListener('resize', soon);
+        new MutationObserver(function (list) {
+          for (var i = 0; i < list.length; i++) {
+            var m = list[i];
+            if (m.type === 'childList' || (m.target.classList && m.target.classList.contains('in-cart-badge'))) { soon(); return; }
+          }
+        }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+      })();
+    </script>
   </body>
 </html>

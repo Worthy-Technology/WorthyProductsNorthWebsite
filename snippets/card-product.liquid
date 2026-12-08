@@ -826,6 +826,57 @@
             </product-form>
           {%- endcapture -%}
 
+          {%- comment -%}
+            Card order block, same as Dutch Rusk (8 Dec 2026): quantity box + Add to cart, and the
+            "You have N in cart" note below. Replaces the instant-add stepper for single-size products.
+          {%- endcomment -%}
+          {%- capture wt_card_atc -%}
+            {%- assign wt_v = card_product.selected_or_first_available_variant -%}
+            <product-form data-section-id="{{ section.id }}">
+              {%- form 'product',
+                card_product,
+                id: product_form_id,
+                class: 'form',
+                novalidate: 'novalidate',
+                data-type: 'add-to-cart-form'
+              -%}
+                <input type="hidden" name="id" value="{{ wt_v.id }}" class="product-variant-id">
+                <div class="card__actions">
+                  <div class="quantity card-quantity-input">
+                    <quantity-input class="quantity__input-wrapper">
+                      <button class="quantity__button no-js-hidden" name="minus" type="button">
+                        {% render 'icon-minus' %}
+                        <span class="visually-hidden">{{ 'products.product.quantity.decrease' | t: product: card_product.title | escape }}</span>
+                      </button>
+                      <input
+                        class="quantity__input"
+                        type="number"
+                        name="quantity"
+                        id="Quantity-{{ section.id }}-{{ card_product.id }}"
+                        aria-label="{{ 'products.product.quantity.input_label' | t: product: card_product.title | escape }}"
+                        min="1"
+                        value="1"
+                        {% if wt_v.inventory_management and wt_v.inventory_policy != 'continue' and wt_v.inventory_quantity > 0 %}
+                          max="{{ wt_v.inventory_quantity }}"
+                        {% endif %}
+                      >
+                      <button class="quantity__button no-js-hidden" name="plus" type="button">
+                        {% render 'icon-plus' %}
+                        <span class="visually-hidden">{{ 'products.product.quantity.increase' | t: product: card_product.title | escape }}</span>
+                      </button>
+                    </quantity-input>
+                  </div>
+                  <button type="submit" name="add" class="button button--secondary product-form__submit">
+                    {{ 'products.product.add_to_cart' | t }}
+                  </button>
+                </div>
+                <div class="in-cart-badge" data-variant-id="{{ wt_v.id }}" hidden aria-hidden="true">
+                  <div class="in-cart-variants"></div>
+                </div>
+              {%- endform -%}
+            </product-form>
+          {%- endcapture -%}
+
           <div class="quick-add no-js-hidden{% if horizontal_quick_add and horizontal_mini != true %} pt-15{% endif %}">
             {%- if quick_add_popup == 'standard' or card_product.available == false and quick_add_out_of_stock == 'notify' -%}
               {%- liquid
@@ -861,7 +912,7 @@
                 </modal-opener>
               {%- else -%}
                 {%- if qb_button_type == 'bulk' and horizontal_quick_add != true and card_product.available -%}
-                  {{ single_variant_bulk_button }}
+                  {{ wt_card_atc }}
                 {%- elsif card_product.available -%}
                   {{ single_variant_atc_button }}
                 {%- else -%}
@@ -873,7 +924,7 @@
             {%- elsif quick_add_popup == 'bulk' -%}
               {% if card_product.variants_count == 1 and qb_button_type != 'quick_view' %}
                 {%- if qb_button_type == 'bulk' and horizontal_quick_add != true and card_product.available -%}
-                  {{ single_variant_bulk_button }}
+                  {{ wt_card_atc }}
                 {%- elsif card_product.available -%}
                   {{ single_variant_atc_button }}
                 {%- else -%}
