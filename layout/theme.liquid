@@ -885,7 +885,8 @@ document.addEventListener('click', function (e) {
   product-card.card-wrapper .variant-pill-label { white-space: nowrap; }
   /* Price line: buyer price + ex GST together, old price beside it when it fits */
   product-card.card-wrapper .card__information .price .visually-hidden { position: absolute !important; }
-  product-card.card-wrapper .card__information .price .price__sale { display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.6rem; }
+  /* Only a real sale shows the sale row: the theme hides it otherwise (8 Dec: forcing it showed the price twice with a fake struck price) */
+  product-card.card-wrapper .card__information .price.price--on-sale .price__sale { display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.6rem; }
   product-card.card-wrapper .card__actions > .quantity,
   product-card.card-wrapper quick-add-bulk .quantity { --inputs-border-opacity: 0.55; border-color: rgba(var(--color-foreground), 0.55); }
   product-card.card-wrapper .card__actions > .quantity .quantity__input,
