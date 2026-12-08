@@ -1,3 +1,12 @@
+/* 8 Dec 2026: a form is normally set up when it scrolls into view. If the shopper touches or focuses it
+   first (fast scroll, keyboard, slow phone), set it up right away so Add to cart never falls back to a full page load. */
+['pointerdown', 'touchstart', 'focusin'].forEach(function (t) {
+  document.addEventListener(t, function (e) {
+    var pf = e.target && e.target.closest ? e.target.closest('product-form') : null;
+    if (pf && !pf.form && typeof pf.init === 'function') { try { pf.init(); } catch (err) {} }
+  }, { capture: true, passive: true });
+});
+
 if (!customElements.get('product-form')) {
   customElements.define(
     'product-form',
