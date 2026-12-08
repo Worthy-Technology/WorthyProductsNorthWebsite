@@ -1,0 +1,67 @@
+{%- comment -%}
+  "You have N in cart" under Add to cart on the product page (8 Dec 2026). Same look as the note on product cards.
+  Reads the live cart and follows the selected pack size. Same file on Worthy Products and Dutch Rusk.
+
+  Accepts:
+  - product: {Object}
+{%- endcomment -%}
+<div class="wt-pdp-note" data-product-id="{{ product.id }}" data-single="{{ product.has_only_default_variant }}" hidden aria-live="polite"><span class="wt-pdp-note__text"></span></div>
+<style>
+  .wt-pdp-note { display: flex; align-items: flex-start; background: #f0f9ee; border: 1px solid #e0f2d8; padding: 6px 12px; margin-top: 1rem; font-size: 1.4rem; color: #55af10; font-weight: 500; line-height: 1.4; }
+  .wt-pdp-note[hidden] { display: none !important; }
+  .wt-pdp-note::before { content: "\2713"; font-weight: 700; margin-right: 6px; }
+</style>
+<script>
+  (function () {
+    if (window.__wtPdpNote) return;
+    window.__wtPdpNote = true;
+    var last = null;
+    function clean(t) { return String(t || '').replace(/\s*\(.*?\)/, '').trim(); }
+    function render() {
+      if (!last) return;
+      document.querySelectorAll('.wt-pdp-note[data-product-id]').forEach(function (note) {
+        var pid = Number(note.getAttribute('data-product-id'));
+        var single = note.getAttribute('data-single') === 'true';
+        var total = 0, parts = [], seen = {};
+        last.items.forEach(function (i) {
+          if (i.product_id !== pid) return;
+          total += i.quantity;
+          var k = String(i.variant_id);
+          if (seen[k]) { seen[k].q += i.quantity; return; }
+          seen[k] = { q: i.quantity, t: clean(i.variant_title) };
+          parts.push(seen[k]);
+        });
+        var text = '';
+        if (total > 0) {
+          text = single ? 'You have ' + total + ' in cart'
+            : 'You have ' + parts.map(function (p) { return p.q + ' × ' + p.t; }).join(', ') + ' in cart';
+        }
+        var box = note.querySelector('.wt-pdp-note__text');
+        if (box.textContent !== text) box.textContent = text;
+        var hide = total === 0;
+        if (note.hidden !== hide) note.hidden = hide;
+      });
+    }
+    function refresh() {
+      fetch('/cart.js', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (c) { last = c; render(); }).catch(function () {});
+    }
+    function start() {
+      if (!document.querySelector('.wt-pdp-note')) return;
+      refresh();
+      if (typeof subscribe === 'function' && typeof PUB_SUB_EVENTS !== 'undefined') subscribe(PUB_SUB_EVENTS.cartUpdate, function () { setTimeout(refresh, 50); });
+      if (window.fetch && !window.__wtPdpFetchHook) {
+        window.__wtPdpFetchHook = true;
+        var origFetch = window.fetch;
+        window.fetch = function (input) {
+          var url = typeof input === 'string' ? input : (input && input.url) || '';
+          var p = origFetch.apply(this, arguments);
+          if (/\/cart\/(add|change|update|clear)/.test(url)) p.then(function () { setTimeout(refresh, 50); }, function () {});
+          return p;
+        };
+      }
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+      window.addEventListener('pageshow', function (e) { if (e.persisted) refresh(); });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  })();
+</script>

@@ -1368,7 +1368,7 @@ document.addEventListener('click', function (e) {
          the spot is clear (checked on scroll and every 0.3 s, so images loading in are covered too).
          An open PushOwl prompt (wider than the bell) is left alone. */
       (function () {
-        var SHOP = '.quantity, quick-add-bulk, .card__actions, .product-form__buttons, .product-form__submit, .quantity__button, button[name="add"]';
+        var SHOP = '.quantity, quick-add-bulk, .card__actions, .product-form__buttons, .product-form__submit, .quantity__button, button[name="add"], .sticky-cta__button';
         function covers(el) {
           var r = el.getBoundingClientRect();
           if (!r.width || r.width > 90) return false;
