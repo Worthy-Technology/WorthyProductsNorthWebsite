@@ -92,6 +92,7 @@
                     class="quantity__input"
                     type="number"
                     name="quantity"
+                    {% if product.selected_or_first_available_variant.inventory_management and product.selected_or_first_available_variant.inventory_policy != 'continue' and product.selected_or_first_available_variant.inventory_quantity > 0 %}data-stock="{{ product.selected_or_first_available_variant.inventory_quantity }}"{% endif %}
                     id="Quantity-{{ section.id }}-inline"
                     data-cart-quantity="{{ cart_qty }}"
                     data-min="{{ product.selected_or_first_available_variant.quantity_rule.min }}"

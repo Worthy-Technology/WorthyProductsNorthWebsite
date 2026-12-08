@@ -1417,12 +1417,15 @@ document.addEventListener('click', function (e) {
       product-card .in-cart-badge::before { content: "\2713"; font-weight: 700; margin-right: 6px; }
     </style>
     <script>
-      /* "You have N in cart" under each card's Add to cart, from the live cart; refreshed after every cart change. */
+      /* "You have N in cart" under each card's Add to cart, from the live cart; refreshed after every cart change.
+         Also starts when cards arrive later (related products, infinite scroll), refreshes when the shopper comes
+         back to the tab or uses the back button, and shares the cart counts with the quantity guard below. */
       (function () {
-        var last = null;
+        var last = null, loading = false;
         function render(cart) {
           var q = {};
           cart.items.forEach(function (i) { q[i.variant_id] = (q[i.variant_id] || 0) + i.quantity; });
+          window.__wtCartQty = q;
           document.querySelectorAll('product-card .in-cart-badge[data-variant-id]').forEach(function (b) {
             var n = q[b.getAttribute('data-variant-id')] || 0;
             var box = b.querySelector('.in-cart-variants');
@@ -1433,11 +1436,13 @@ document.addEventListener('click', function (e) {
           });
         }
         function refresh() {
-          fetch('/cart.js', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (c) { last = c; render(c); }).catch(function () {});
+          loading = true;
+          fetch('/cart.js', { credentials: 'same-origin' }).then(function (r) { return r.json(); })
+            .then(function (c) { last = c; loading = false; render(c); }, function () { loading = false; });
         }
+        function needed() { return !!document.querySelector('product-card .in-cart-badge, form[data-type="add-to-cart-form"]'); }
         document.addEventListener('DOMContentLoaded', function () {
-          if (!document.querySelector('product-card .in-cart-badge')) return;
-          refresh();
+          if (needed()) refresh();
           if (typeof subscribe === 'function' && typeof PUB_SUB_EVENTS !== 'undefined') subscribe(PUB_SUB_EVENTS.cartUpdate, function () { setTimeout(refresh, 50); });
           /* Backup: any add / change / update / clear request to the cart refreshes the note */
           if (window.fetch && !window.__wtCartFetchHook) {
@@ -1450,10 +1455,71 @@ document.addEventListener('click', function (e) {
               return p;
             };
           }
+          document.addEventListener('visibilitychange', function () { if (!document.hidden && last) refresh(); });
+          window.addEventListener('pageshow', function (e) { if (e.persisted) refresh(); });
           var t;
-          new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { if (last) render(last); }, 150); })
-            .observe(document.body, { childList: true, subtree: true });
+          new MutationObserver(function () {
+            clearTimeout(t);
+            t = setTimeout(function () {
+              if (last) render(last);
+              else if (!loading && needed()) refresh();
+            }, 150);
+          }).observe(document.body, { childList: true, subtree: true });
         });
+      })();
+    </script>
+    <script>
+      /* Quantity guard (8 Dec 2026), same behaviour as Dutch Rusk: whole numbers, at least 1, never more than the
+         stock that is left after what is already in the cart. Tells the shopper why when it changes the number. */
+      (function () {
+        function inputFor(form) {
+          return form.querySelector('input[name="quantity"]') || (form.id ? document.querySelector('input[name="quantity"][form="' + form.id + '"]') : null);
+        }
+        function say(form, text) {
+          var pf = form.closest('product-form');
+          var w = pf && pf.querySelector('.product-form__error-message-wrapper');
+          if (!w) return;
+          var m = w.querySelector('.product-form__error-message');
+          if (m) m.textContent = text;
+          w.hidden = !text;
+        }
+        function check(inp, form) {
+          var min = parseInt(inp.min, 10) || 1;
+          var v = Math.floor(Number(inp.value));
+          if (!isFinite(v) || v < min) v = min;
+          var text = '', blocked = false;
+          var stock = parseInt(inp.getAttribute('data-stock') || inp.getAttribute('max'), 10);
+          var idIn = form && form.querySelector('input[name="id"]');
+          if (stock > 0 && idIn) {
+            var have = (window.__wtCartQty && window.__wtCartQty[idIn.value]) || 0;
+            var left = stock - have;
+            if (left <= 0) { blocked = true; v = min; text = 'All ' + stock + ' in stock are already in your cart.'; }
+            else if (v > left) { v = left; text = have ? 'Only ' + left + ' more available (' + have + ' already in your cart).' : 'Only ' + stock + ' in stock.'; }
+          }
+          if (String(inp.value) !== String(v)) inp.value = v;
+          return { text: text, blocked: blocked };
+        }
+        function formOf(inp) {
+          if (inp.form) return inp.form;
+          var pf = inp.closest('product-form');
+          return pf ? pf.querySelector('form') : null;
+        }
+        document.addEventListener('change', function (e) {
+          var inp = e.target;
+          if (!inp || inp.name !== 'quantity' || !inp.closest || !inp.closest('product-form')) return;
+          var form = formOf(inp);
+          if (!form) return;
+          say(form, check(inp, form).text);
+        });
+        document.addEventListener('submit', function (e) {
+          var form = e.target;
+          if (!form || !form.matches || !form.matches('form[data-type="add-to-cart-form"]')) return;
+          var inp = inputFor(form);
+          if (!inp) return;
+          var r = check(inp, form);
+          if (r.blocked) { e.preventDefault(); e.stopPropagation(); say(form, r.text); return; }
+          if (r.text) setTimeout(function () { say(form, r.text); }, 0);
+        }, true);
       })();
     </script>
     <script>
@@ -1528,6 +1594,8 @@ document.addEventListener('click', function (e) {
       product-card .card__actions > .product-form__submit { min-width: max-content; }
       product-card .card-quantity-input quantity-input { align-items: stretch; }
       product-card .card-quantity-input .quantity__button { height: auto; align-self: stretch; }
+      product-card .wt-card-error { margin-top: .6rem; font-size: 1.3rem; color: #b42318; }
+      product-card .wt-card-error[hidden] { display: none !important; }
       @media screen and (min-width: 750px) and (max-width: 989px) {
         .facets-vertical .product-grid-container { min-width: 0; flex: 1 1 0; }
       }
