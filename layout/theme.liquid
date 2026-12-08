@@ -1400,6 +1400,13 @@ document.addEventListener('click', function (e) {
       /* Card order block, same as Dutch Rusk (8 Dec 2026) */
       product-card .in-cart-badge { display: flex; align-items: flex-start; background: #f0f9ee; border: 1px solid #e0f2d8; padding: 4px 10px; margin-top: 0.8rem; font-size: 1.3rem; color: #55af10; font-weight: 500; line-height: 1.4; }
       product-card .in-cart-badge[hidden] { display: none !important; }
+      product-card .card__actions { display: flex; align-items: stretch; width: 100%; margin-top: 8px; }
+      product-card .card__actions > .quantity.card-quantity-input { max-height: 4.8rem; padding: 0; }
+      product-card .card__actions .quantity__input-wrapper { display: flex; flex-direction: row; align-items: center; justify-content: space-between; width: 100%; height: 100%; }
+      product-card .card__actions .quantity__input { text-align: center; border: none; outline: none; background: none; height: 100%; padding: 0; }
+      product-card .card__actions .quantity__button { background: none; border: none; cursor: pointer; height: 100%; display: flex; align-items: center; justify-content: center; }
+      product-card .card__actions .quantity__button svg { width: 1.2rem; height: 1.2rem; }
+      product-card .card__actions > .product-form__submit { max-height: 4.8rem; }
       product-card .in-cart-badge::before { content: "\2713"; font-weight: 700; margin-right: 6px; }
     </style>
     <script>
