@@ -1520,5 +1520,17 @@ document.addEventListener('click', function (e) {
         }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
       })();
     </script>
+      <style>
+      /* Responsive fixes (8 Dec 2026). Narrow cards: Add to cart moves under the quantity box instead of cutting its text.
+         The - and + buttons fill the box height so they are easy to tap. Tablets (750-989px) with the filter sidebar:
+         the product grid fits next to it instead of pushing the page sideways. */
+      product-card .card__actions { flex-wrap: wrap; row-gap: .6rem; }
+      product-card .card__actions > .product-form__submit { min-width: max-content; }
+      product-card .card-quantity-input quantity-input { align-items: stretch; }
+      product-card .card-quantity-input .quantity__button { height: auto; align-self: stretch; }
+      @media screen and (min-width: 750px) and (max-width: 989px) {
+        .facets-vertical .product-grid-container { min-width: 0; flex: 1 1 0; }
+      }
+    </style>
   </body>
 </html>
