@@ -1384,7 +1384,7 @@ document.addEventListener('click', function (e) {
           return false;
         }
         function check() {
-          document.querySelectorAll('.pushowl-simple-toast, scroll-to-top-button').forEach(function (el) {
+          document.querySelectorAll('.pushowl-simple-toast, .pushowl-bell-button, scroll-to-top-button').forEach(function (el) {
             el.classList.remove('wt-fab-hidden');
             if (covers(el)) el.classList.add('wt-fab-hidden');
           });
