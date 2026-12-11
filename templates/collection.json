@@ -149,7 +149,7 @@
       "settings": {
         "full_width": true,
         "products_per_page": 48,
-        "columns_desktop": "5",
+        "columns_desktop": "4",
         "columns_mobile": "1",
         "filter_type": "vertical",
         "enable_filtering": true,
